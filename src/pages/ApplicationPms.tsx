@@ -16,37 +16,10 @@ import { mensuelEquivalent } from "@/lib/tarifs-affichage";
 import { SIGNUP_URL } from "@/lib/links";
 import CTASection from "@/components/CTASection";
 import { Accent, CarteIllustration, Surtitre, TITRE_H2, TelephoneHero } from "@/components/design/elements";
-import { VIDEOS_APP, VIDEO_HAUTEUR, VIDEO_LARGEUR } from "@/lib/videos-app";
+import { VIDEOS_APP } from "@/lib/videos-app";
+import { EcransApplication } from "@/components/EcransApplication";
 import { SectionComparatif } from "@/components/SectionsContenu";
 import { LIEN_APP_STORE, LIEN_GOOGLE_PLAY } from "@/lib/app-store";
-
-/** Les écrans de l'application (images fixes tirées des vidéos du simulateur). */
-const ECRANS = [
-  {
-    src: VIDEOS_APP.temperatures.cle,
-    titre: "Relevé de température",
-    texte: "Au-dessus de la limite, l'application demande la mesure corrective.",
-    alt: "Écran de mesure corrective : chambre froide à 7,4 °C, produits transférés et technicien frigoriste appelé",
-  },
-  {
-    src: VIDEOS_APP.reception.cle,
-    titre: "Réception des marchandises",
-    texte: "Le bon de livraison est lu : fournisseur et produits reconnus.",
-    alt: "Écran de réception : bon de livraison lu, 5 produits, fournisseur Boucherie Martin proposé",
-  },
-  {
-    src: VIDEOS_APP.etiquettes.cle,
-    titre: "Production et étiquettes",
-    texte: "DLC secondaire calculée, numéro de lot proposé, impression.",
-    alt: "Écran de production : sauce béarnaise × 3, DLC secondaire au 18 novembre et numéro de lot proposé",
-  },
-  {
-    src: VIDEOS_APP.historique.cle,
-    titre: "Nettoyage du jour",
-    texte: "Zone par zone, les surfaces cochées et signées.",
-    alt: "Écran du nettoyage du jour : 15 surfaces sur 15 nettoyées, zones Cuisine et Plonge terminées",
-  },
-];
 
 /** Tout ce qui est compris dans l'abonnement (repris de la page Tarifs). */
 const INCLUS = [
@@ -241,17 +214,7 @@ const ApplicationPms = () => {
               <h2 className={TITRE_H2}>L'application HACCP en images</h2>
               <p className="mt-5 text-lg text-muted-foreground">Les vrais écrans de l'application, tels que votre équipe les utilise en cuisine.</p>
             </div>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-6">
-              {ECRANS.map((e, i) => (
-                <li key={e.titre} className={`text-center ${i % 2 === 1 ? "lg:translate-y-8" : ""}`}>
-                  <div className="mx-auto w-full max-w-[13rem] overflow-hidden rounded-[2rem] border-[6px] border-[#12161f] bg-white shadow-[0_30px_60px_-28px_hsl(211_100%_20%/0.55)]">
-                    <img src={e.src} alt={e.alt} width={VIDEO_LARGEUR} height={VIDEO_HAUTEUR} loading="lazy" decoding="async" className="w-full" />
-                  </div>
-                  <h3 className="mt-5 font-heading text-lg font-bold text-foreground">{e.titre}</h3>
-                  <p className="mx-auto mt-1 max-w-[15rem] text-sm text-muted-foreground">{e.texte}</p>
-                </li>
-              ))}
-            </ul>
+            <EcransApplication />
           </div>
         </section>
 

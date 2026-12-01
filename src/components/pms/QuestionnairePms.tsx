@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { ChampQuestion } from "@/components/pms/ChampQuestion";
 import { ChoixZones } from "@/components/pms/ChoixZones";
 import { SurfacesZone } from "@/components/pms/SurfacesZone";
-import { PageFin } from "@/components/pms/PageFin";
+import type { ResultatPms } from "@/components/pms/PageFin";
 import { Recapitulatif } from "@/components/pms/Recapitulatif";
 import { trackEvent } from "@/lib/analytics";
 import { signalerConversion } from "@/lib/conversions";
@@ -26,9 +26,11 @@ const DERNIERE = ETAPES.length;
 interface Props {
   /** Prévenu quand le visiteur entre dans le questionnaire (après le choix du métier) ou en sort. */
   onEnCours?: (enCours: boolean) => void;
+  /** Appelé une fois le dossier généré : la page affiche alors la page de fin à la place du questionnaire. */
+  onGenere?: (resultat: ResultatPms) => void;
 }
 
-export function QuestionnairePms({ onEnCours }: Props) {
+export function QuestionnairePms({ onEnCours, onGenere }: Props) {
   const [reponses, setReponses] = useState<Reponses>({} as Reponses);
   const [etape, setEtape] = useState(1);
   // Écran dans l'étape : l'étape 5 (nettoyage) en compte un par zone.
@@ -38,7 +40,7 @@ export function QuestionnairePms({ onEnCours }: Props) {
   const [envoi, setEnvoi] = useState(false);
   const [erreurEnvoi, setErreurEnvoi] = useState<string | null>(null);
   const [erreursServeur, setErreursServeur] = useState<Record<string, string>>({});
-  const [lien, setLien] = useState<string | null>(null);
+  const [termine, setTermine] = useState(false);
   const [siteWeb, setSiteWeb] = useState("");
 
   useEffect(() => {
@@ -46,8 +48,8 @@ export function QuestionnairePms({ onEnCours }: Props) {
   }, []);
 
   useEffect(() => {
-    if (reponses.metier && lien === null) sauverBrouillon(reponses, etape);
-  }, [reponses, etape, lien]);
+    if (reponses.metier && !termine) sauverBrouillon(reponses, etape);
+  }, [reponses, etape, termine]);
 
   // Haut de page à chaque écran (pas au premier affichage : la page de présentation reste où elle est).
   const premierAffichage = useRef(true);
@@ -59,8 +61,8 @@ export function QuestionnairePms({ onEnCours }: Props) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [etape, ecran]);
 
-  // Mode « questionnaire » dès la 2e étape (et sur la page de fin) : la page masque sa présentation.
-  const enCours = etape > 1 || lien !== null;
+  // Mode « questionnaire » dès la 2e étape (et une fois le dossier généré) : la page masque sa présentation.
+  const enCours = etape > 1 || termine;
   useEffect(() => {
     onEnCours?.(enCours);
   }, [enCours, onEnCours]);
@@ -142,7 +144,8 @@ export function QuestionnairePms({ onEnCours }: Props) {
       trackEvent("pms_genere", { metier: reponses.metier });
       signalerConversion("conversion_pms_genere");
       effacerBrouillon();
-      setLien(r.lien);
+      setTermine(true);
+      onGenere?.({ lien: r.lien, email: String(reponses["coordonnees.email"] ?? ""), reponses, resume: r.resume });
     } catch (e) {
       const aCorriger = e instanceof ErreurPms && e.statut === 400 ? repartirErreursServeur(e.erreurs) : null;
       if (aCorriger?.etape) {
@@ -162,9 +165,7 @@ export function QuestionnairePms({ onEnCours }: Props) {
 
   return (
     <div>
-      {lien !== null ? (
-        <PageFin lien={lien} email={String(reponses["coordonnees.email"] ?? "")} />
-      ) : (
+      {!termine && (
         <>
           {etape === 1 && brouillon && (
             <div className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
