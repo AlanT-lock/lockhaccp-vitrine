@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FaqSection } from "@/components/FaqSection";
 import Classeur from "@/components/pms/Classeur";
 import { QuestionnairePms } from "@/components/pms/QuestionnairePms";
+import { PageFin, type ResultatPms } from "@/components/pms/PageFin";
 import { faqJsonLd } from "@/lib/seo-jsonld";
 import { METIERS } from "@/lib/pms/genere/metiers";
 import { ARBORESCENCE, FAQ_PMS, NB_DOCUMENTS_EXEMPLE } from "@/lib/pms/presentation";
@@ -138,9 +139,11 @@ const PlanMaitriseSanitaire = () => {
   // Pendant le questionnaire (après le choix du métier), la présentation s'efface : le visiteur
   // ne voit que les questions, sur fond blanc uni, à la même adresse.
   const [enCours, setEnCours] = useState(false);
+  // Dossier généré : la page de fin remplace le questionnaire, sur toute la largeur.
+  const [resultat, setResultat] = useState<ResultatPms | null>(null);
 
   return (
-  <div className={`min-h-screen ${enCours ? "bg-background" : ""}`}>
+  <div className={`min-h-screen ${enCours && !resultat ? "bg-background" : ""}`}>
     <Seo
       title="Plan de Maîtrise Sanitaire (PMS) gratuit"
       description="Créez gratuitement votre Plan de Maîtrise Sanitaire : tableau des CCP, plan de nettoyage, traçabilité et affichages obligatoires. Dossier PDF en 10 minutes."
@@ -150,7 +153,10 @@ const PlanMaitriseSanitaire = () => {
     <Navbar />
 
     <main id="main-content">
-      {/* En-tête : la promesse à gauche, le questionnaire du générateur à droite */}
+      {resultat ? (
+        <PageFin {...resultat} />
+      ) : (
+      /* En-tête : la promesse à gauche, le questionnaire du générateur à droite */
       <section className={enCours ? "pb-16 pt-28 sm:pt-32 lg:pt-36" : "pb-16 pt-28 sm:pt-32 lg:pb-20 lg:pt-36"}>
         <div
           className={
@@ -200,13 +206,14 @@ const PlanMaitriseSanitaire = () => {
                   Créez votre PMS : choisissez votre métier
                 </h2>
               )}
-              <QuestionnairePms onEnCours={setEnCours} />
+              <QuestionnairePms onEnCours={setEnCours} onGenere={setResultat} />
             </div>
           </div>
         </div>
       </section>
+      )}
 
-      {!enCours && (
+      {!enCours && !resultat && (
       <>
       {/* Les vraies pages d'un dossier généré */}
       <section className="py-16 lg:py-20">
