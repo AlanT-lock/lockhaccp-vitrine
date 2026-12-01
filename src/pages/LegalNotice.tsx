@@ -25,7 +25,7 @@ const LegalNotice = () => {
               <ul className="text-muted-foreground list-none space-y-2">
                 <li><strong className="text-foreground">Nom commercial :</strong> LockHACCP</li>
                 <li><strong className="text-foreground">Statut juridique :</strong> Entreprise individuelle – Auto entrepreneur</li>
-                <li><strong className="text-foreground">SIRET :</strong> 898 193 214 00019</li>
+                <li><strong className="text-foreground">SIRET :</strong> 898 193 214 00035</li>
                 <li><strong className="text-foreground">Responsable de la publication :</strong> Alan TOUATI</li>
                 <li><strong className="text-foreground">Adresse :</strong> 20 anc. Chemin des Vallergues, 06400, Cannes</li>
                 <li><strong className="text-foreground">Téléphone :</strong> 06 46 64 00 23</li>

@@ -27,7 +27,7 @@ const PrivacyPolicy = () => {
               <ul className="text-muted-foreground list-none space-y-1 mt-2">
                 <li><strong className="text-foreground">LockHACCP</strong></li>
                 <li>Entreprise individuelle</li>
-                <li>SIRET : 898 193 214 00019</li>
+                <li>SIRET : 898 193 214 00035</li>
                 <li>Email de contact : contact@lockhaccp.fr</li>
               </ul>
             </section>

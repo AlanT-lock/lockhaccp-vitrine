@@ -27,7 +27,7 @@ const TermsOfUse = () => {
           <ul className="text-muted-foreground list-none space-y-1 mb-12">
             <li><strong className="text-foreground">Nom commercial :</strong> LockHACCP</li>
             <li><strong className="text-foreground">Statut juridique :</strong> Entreprise individuelle (auto-entrepreneur)</li>
-            <li><strong className="text-foreground">SIRET :</strong> 898 193 214 00019</li>
+            <li><strong className="text-foreground">SIRET :</strong> 898 193 214 00035</li>
             <li><strong className="text-foreground">Email de contact :</strong> contact@lockhaccp.fr</li>
             <li><strong className="text-foreground">Site web :</strong> https://lockhaccp.fr</li>
           </ul>
