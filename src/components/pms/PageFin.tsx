@@ -8,14 +8,11 @@ import { BlocApplication } from "@/components/BlocApplication";
 import { EcransApplication } from "@/components/EcransApplication";
 import { ComparatifPapier } from "@/components/accueil/ComparatifPapier";
 import { Accent, ListeCoches, Surtitre, TITRE_H2, TelephoneHero } from "@/components/design/elements";
-import { useMaintenant } from "@/hooks/useMaintenant";
 import { storePourAgent } from "@/lib/app-store";
-import { formatPriceEUR, getActivePricing } from "@/lib/launch";
 import { SIGNUP_URL } from "@/lib/links";
 import type { Resume } from "@/lib/pms/api";
 import { bilanPapier, lignesComparatif, phraseFiches } from "@/lib/pms/fin";
 import type { Reponses } from "@/lib/pms/genere/types";
-import { mensuelEquivalent } from "@/lib/tarifs-affichage";
 import { VIDEOS_APP } from "@/lib/videos-app";
 
 /** Ce que le questionnaire transmet à la page une fois le dossier généré. */
@@ -43,8 +40,6 @@ function allerALEssai(e: MouseEvent<HTMLAnchorElement>) {
 }
 
 export function PageFin({ lien, email, reponses, resume }: ResultatPms) {
-  const tarif = getActivePricing(useMaintenant());
-  const prixAnnuel = formatPriceEUR(mensuelEquivalent(tarif.mainYearly));
   const lignes = useMemo(() => lignesComparatif(bilanPapier(reponses)), [reponses]);
   // Sur téléphone, le bouton ouvre directement le bon store ; sur ordinateur, il mène au QR code.
   const store = typeof navigator === "undefined" ? null : storePourAgent(navigator.userAgent, navigator.maxTouchPoints ?? 0);
@@ -194,9 +189,6 @@ export function PageFin({ lien, email, reponses, resume }: ResultatPms) {
                     </li>
                   ))}
                 </ol>
-                <p className="mt-5 text-sm text-white/70">
-                  Après l'essai : dès {prixAnnuel} par mois en paiement annuel, résiliable depuis l'application.
-                </p>
               </div>
             </div>
             <div className="flex flex-col items-center justify-center gap-6 p-8 text-center sm:p-12 lg:col-span-5">
