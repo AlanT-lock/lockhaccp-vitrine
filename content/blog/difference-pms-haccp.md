@@ -1,12 +1,14 @@
 ---
-titre: "PMS et HACCP : définition et différence"
-description: "Que veut dire PMS ? L'HACCP est une méthode, le PMS le dossier qui la contient avec vos règles d'hygiène et vos enregistrements. Ce que dit la loi."
+titre: "PMS : définition, contenu et différence avec l'HACCP"
+description: "PMS : définition simple du Plan de Maîtrise Sanitaire, ce que contient le dossier, sa différence avec l'HACCP et ce que la loi impose à un restaurant."
 date: 2026-10-09
-maj: 2026-11-15
-motCle: différence PMS HACCP
+maj: 2026-12-03
+motCle: PMS définition
 resume: "L'HACCP est une méthode : repérer les dangers et maîtriser les étapes critiques. Le Plan de Maîtrise Sanitaire est le dossier qui rassemble cette analyse HACCP, vos bonnes pratiques d'hygiène, votre traçabilité et ce que vous faites en cas de problème. Le PMS contient l'HACCP, pas l'inverse."
 illustration: plan-nettoyage
 ---
+
+**PMS veut dire Plan de Maîtrise Sanitaire.** C'est le dossier qui décrit comment un établissement garantit la sécurité de ses aliments (hygiène, analyse HACCP, traçabilité, gestion des problèmes) et qui garde les preuves que ces règles sont appliquées. L'HACCP, elle, est une méthode : celle qui sert à construire l'une des pièces de ce dossier.
 
 C'est sans doute la question qu'on me pose le plus en début de formation, juste après « c'est obligatoire ? ». Et je comprends la confusion : les deux sigles circulent partout, souvent l'un pour l'autre. Un fournisseur vous vend « un classeur HACCP », un autre « un PMS », et vous recevez à peu près la même chose.
 
