@@ -85,7 +85,7 @@ Dernier cas, très courant : les tâches de fin de service qui s'enchaînent qua
 
 Un planning affiché au mur et une fiche papier fonctionnent, à condition que quelqu'un les relise chaque jour. Le point faible du papier, c'est le suivi : on voit difficilement ce qui est en retard, et les fiches se perdent ou se remplissent après coup.
 
-Avec LockHACCP, la page [planning de nettoyage](/fonctionnalites/nettoyage) vous envoie chaque matin les tâches du jour, chaque tâche validée est datée et signée par la personne connectée, et l'historique reste consultable le jour d'un contrôle. Pour partir d'une base, le générateur de [Plan de Maîtrise Sanitaire](/plan-de-maitrise-sanitaire) gratuit propose zones, surfaces et fréquences adaptées à votre activité, avec une fiche de suivi par zone.
+Avec LockHACCP, la page [planning de nettoyage](/fonctionnalites/nettoyage) vous envoie chaque matin les tâches du jour, chaque tâche validée est datée et signée par la personne connectée, et l'historique reste consultable le jour d'un contrôle. Pour partir d'une base, le générateur de [Plan de Maîtrise Sanitaire](/plan-de-maitrise-sanitaire) gratuit propose zones, surfaces et fréquences adaptées à votre activité, avec une fiche de suivi par zone. Le planning n'est qu'un des modules de [l'application HACCP](/application-pms), qui suit aussi les températures, les réceptions et les étiquettes DLC.
 
 Le planning n'est pas le seul document à afficher en cuisine : voyez aussi [Affichages obligatoires en restaurant : la liste 2026](/blog/affichages-obligatoires-restaurant-2026).
 

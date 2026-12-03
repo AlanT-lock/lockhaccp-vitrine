@@ -53,7 +53,7 @@ Des analyses microbiologiques sur quelques plats, faites par un laboratoire, com
 
 ## 7. Garder la trace
 
-Le dernier principe, c'est la documentation : votre analyse des dangers, votre tableau des CCP, et tous les enregistrements (relevés, réceptions, nettoyage, actions correctives). Sans papier, ou sans fichier, il n'y a aucun moyen de prouver que la méthode est appliquée.
+Le dernier principe, c'est la documentation : votre analyse des dangers, votre tableau des CCP, et tous les enregistrements (relevés, réceptions, nettoyage, actions correctives). Sans papier, ou sans fichier, il n'y a aucun moyen de prouver que la méthode est appliquée. C'est la partie qu'une [application HACCP](/application-pms) simplifie le plus : chaque contrôle est enregistré au moment où il est fait, avec la date, l'heure et son auteur.
 
 Aucun texte ne fixe une durée de conservation unique pour ces enregistrements en restaurant. Mon conseil : gardez au moins une année complète. C'est ce que l'inspecteur peut vouloir feuilleter, et c'est ce qui vous protège en cas de plainte d'un client.
 

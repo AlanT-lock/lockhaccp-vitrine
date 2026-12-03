@@ -39,7 +39,7 @@ C'est la deuxième partie du contrôle, et c'est souvent là que tout se joue. L
 - l'attestation de formation en hygiène alimentaire ;
 - l'information sur les allergènes et l'origine des viandes en salle.
 
-Un détail ne trompe personne : des relevés tous écrits avec le même stylo, d'une écriture régulière, avec des valeurs identiques d'un jour à l'autre. L'inspecteur reconnaît une fiche remplie le vendredi pour toute la semaine.
+Un détail ne trompe personne : des relevés tous écrits avec le même stylo, d'une écriture régulière, avec des valeurs identiques d'un jour à l'autre. L'inspecteur reconnaît une fiche remplie le vendredi pour toute la semaine. Avec une [application HACCP](/application-pms), ce doute n'existe pas : chaque relevé est daté à la minute et signé par la personne qui l'a fait.
 
 ## La note sur Alim'confiance
 
