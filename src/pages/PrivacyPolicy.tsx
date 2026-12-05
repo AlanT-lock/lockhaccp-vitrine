@@ -120,7 +120,7 @@ const PrivacyPolicy = () => {
                 Le site utilise des cookies et des traceurs dès votre arrivée, pour deux usages :
               </p>
               <ul className="text-muted-foreground list-disc list-inside mt-2 space-y-1">
-                <li><strong>Mesure d'audience</strong> : statistiques de visite du site (pages vues, provenance, temps passé), établies avec nos propres outils et Google Analytics. Si vous remplissez ensuite un formulaire de contact, ces statistiques peuvent être rattachées à votre demande.</li>
+                <li><strong>Mesure d'audience</strong> : statistiques de visite du site (pages vues, provenance, temps passé), établies avec nos propres outils et Google Analytics. Si vous remplissez ensuite un formulaire (contact, démonstration ou demande de PMS), ces statistiques peuvent être rattachées à votre demande.</li>
                 <li><strong>Suivi des campagnes</strong> : Google Ads, pour mesurer l'efficacité de nos annonces et vous montrer des annonces LockHACCP sur d'autres sites. Des données de navigation sont transmises à Google, qui les traite selon ses propres règles (<a href="https://policies.google.com/technologies/ads?hl=fr" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:no-underline">policies.google.com</a>).</li>
               </ul>
               <p className="text-muted-foreground mt-4">

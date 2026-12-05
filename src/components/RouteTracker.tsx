@@ -3,11 +3,12 @@ import { useLocation } from "react-router-dom";
 import { trackPageView } from "@/lib/analytics";
 
 const RouteTracker = () => {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
 
+  // L'adresse seule : les paramètres d'annonce (?gclid, ?utm_…) sont relevés à l'arrivée.
   useEffect(() => {
-    trackPageView(pathname + search);
-  }, [pathname, search]);
+    trackPageView(pathname);
+  }, [pathname]);
 
   return null;
 };
