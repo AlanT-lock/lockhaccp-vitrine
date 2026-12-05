@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Home, MessageCircle } from "lucide-react";
@@ -17,6 +18,7 @@ const NotFound = () => {
 
   useEffect(() => {
     console.warn("404: route inconnue ->", location.pathname);
+    trackEvent("page_404", { adresse: location.pathname.slice(0, 300) });
   }, [location.pathname]);
 
   // Pas de fond propre : le fond animé du site (halos) apparaît derrière.

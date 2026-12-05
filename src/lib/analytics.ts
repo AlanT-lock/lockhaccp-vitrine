@@ -3,11 +3,15 @@
 // Runs for every visitor (no cookie banner). The visitor id is kept on the device
 // (localStorage) and can be linked to the e-mail of a form.
 
+import { cheminNormalise, decrireClic, parametresProvenance, zoneDe } from "@/lib/analytics-suivi";
+
 const ENDPOINT = import.meta.env.VITE_ANALYTICS_ENDPOINT as string | undefined;
 const VISITOR_KEY = "lhc_visitor_id";
 const SESSION_KEY = "lhc_session";
 const SESSION_GAP_MS = 30 * 60 * 1000;
 const FLUSH_INTERVAL_MS = 5000;
+/** Au plus 3 erreurs JavaScript remontées par page vue. */
+const MAX_ERREURS_PAR_PAGE = 3;
 
 function uuid(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -165,7 +169,10 @@ async function flush(useBeacon = false): Promise<void> {
 
   if (useBeacon && "sendBeacon" in navigator) {
     try {
-      const blob = new Blob([body], { type: "application/json" });
+      // text/plain : type « simple » qui part sans requête préalable (preflight). En
+      // application/json, le navigateur exige un accord CORS avec identifiants que la
+      // fonction ne donnait pas : les envois de fin de page étaient bloqués en silence.
+      const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
       const ok = navigator.sendBeacon(ENDPOINT, blob);
       if (ok) return;
     } catch {
@@ -187,7 +194,10 @@ async function flush(useBeacon = false): Promise<void> {
 
 function enqueue(ev: AnalyticsEvent): void {
   queue.push(ev);
-  if (queue.length >= 10) {
+  // Page cachée : le navigateur peut la fermer à tout moment, on envoie tout de suite.
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+    void flush(true);
+  } else if (queue.length >= 10) {
     void flush();
   } else {
     scheduleFlush();
@@ -200,6 +210,7 @@ let currentPath: string | null = null;
 let currentMaxScrollPct = 0;
 let currentAccumulatedMs = 0;
 let lastVisibleAt = 0;
+let erreursPageCourante = 0;
 
 function computeScrollPct(): number {
   const doc = document.documentElement;
@@ -241,13 +252,108 @@ function onVisibilityChange(): void {
     startVisibleSegment();
   } else {
     stopVisibleSegment();
+    // Sur mobile, un onglet caché est souvent fermé sans autre signal : on envoie dès
+    // maintenant le temps et le défilement cumulés (mis à jour si le visiteur revient).
+    emitProgress();
     void flush(true);
   }
 }
 
 function onPageHide(): void {
+  noterDefilement();
   emitLeave();
   void flush(true);
+}
+
+// Page restaurée par « Précédent » (cache du navigateur) : c'est une nouvelle vue.
+function onPageShow(e: PageTransitionEvent): void {
+  if (e.persisted) trackPageView(window.location.pathname);
+}
+
+// Relève la position au moment de partir : sans événement « scroll » (lecture sans
+// défiler, navigateur qui n'en envoie pas en arrière-plan), le défilement restait à 0.
+// Pas appelé au changement de route : le DOM est alors déjà celui de la page suivante.
+function noterDefilement(): void {
+  if (currentViewId === null) return;
+  const pct = computeScrollPct();
+  if (pct > currentMaxScrollPct) currentMaxScrollPct = pct;
+}
+
+function emitProgress(): void {
+  if (!currentViewId) return;
+  noterDefilement();
+  enqueue({
+    type: "page_leave",
+    client_view_id: currentViewId,
+    time_on_page_seconds: Math.max(0, Math.round(currentAccumulatedMs / 1000)),
+    max_scroll_pct: currentMaxScrollPct,
+  });
+}
+
+function onClick(e: MouseEvent): void {
+  if (!initialized) return;
+  const el = (e.target as Element | null)?.closest?.("a[href], button");
+  if (!el) return;
+  let href: string | null = null;
+  if (el instanceof HTMLAnchorElement) {
+    href = el.href;
+  } else {
+    // Boutons : seulement ceux qui envoient un formulaire ou qui sont marqués data-suivi.
+    const bouton = el as HTMLButtonElement;
+    if (bouton.type !== "submit" && !bouton.hasAttribute("data-suivi")) return;
+  }
+  const texte =
+    el.getAttribute("data-suivi-libelle") ??
+    el.getAttribute("aria-label") ??
+    (el.textContent || el.querySelector("img")?.getAttribute("alt") || "");
+  const clic = decrireClic({
+    href,
+    texte,
+    suivi: el.getAttribute("data-suivi"),
+    hoteSite: window.location.hostname,
+  });
+  // Les ancres de la même page (#section) ne sont pas des navigations.
+  if (clic.type === "lien_interne" && el instanceof HTMLAnchorElement && el.getAttribute("href")?.startsWith("#")) return;
+  trackEvent("clic", { ...clic, zone: zoneDe(el) });
+}
+
+function onErreur(message: string, fichier?: string): void {
+  if (!initialized || erreursPageCourante >= MAX_ERREURS_PAR_PAGE) return;
+  const m = message.trim();
+  // Sans information exploitable (script d'un autre site) ou sans conséquence.
+  if (!m || m === "Script error." || m.startsWith("ResizeObserver loop")) return;
+  erreursPageCourante += 1;
+  trackEvent("erreur_js", {
+    message: m.slice(0, 160),
+    fichier: fichier ? fichier.split("/").pop()?.split("?")[0]?.slice(0, 80) : undefined,
+  });
+}
+
+let vitesseSuivie = false;
+
+/** Vitesse de chargement (Core Web Vitals) de la page d'arrivée, une fois par chargement. */
+function suivreVitesse(pageArrivee: string): void {
+  if (vitesseSuivie) return;
+  vitesseSuivie = true;
+  void import("web-vitals")
+    .then(({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
+      const envoyer = (m: { name: string; value: number; rating: string; navigationType: string }) =>
+        trackEvent("web_vitals", {
+          metrique: m.name,
+          valeur: m.name === "CLS" ? Math.round(m.value * 1000) / 1000 : Math.round(m.value),
+          note: m.rating,
+          page: pageArrivee,
+          navigation: m.navigationType,
+        });
+      onLCP(envoyer);
+      onCLS(envoyer);
+      onINP(envoyer);
+      onFCP(envoyer);
+      onTTFB(envoyer);
+    })
+    .catch(() => {
+      /* mesure facultative */
+    });
 }
 
 function emitLeave(): void {
@@ -265,6 +371,7 @@ function emitLeave(): void {
   currentMaxScrollPct = 0;
   currentAccumulatedMs = 0;
   lastVisibleAt = 0;
+  erreursPageCourante = 0;
 }
 
 let listenersAttached = false;
@@ -276,6 +383,18 @@ function attachListenersOnce(): void {
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("pagehide", onPageHide);
   window.addEventListener("beforeunload", onPageHide);
+  window.addEventListener("pageshow", onPageShow);
+  document.addEventListener("click", onClick, { capture: true });
+  window.addEventListener("error", (e) => onErreur(String(e.message ?? ""), e.filename));
+  window.addEventListener("unhandledrejection", (e) => {
+    const r = e.reason as { message?: unknown } | undefined;
+    onErreur(String(r?.message ?? r ?? ""));
+  });
+}
+
+/** Page d'arrivée et paramètres de provenance utiles (annonce, campagne), sans le reste. */
+function pageArriveeAvecProvenance(): string {
+  return cheminNormalise(window.location.pathname) + parametresProvenance(window.location.search);
 }
 
 function init(): void {
@@ -295,16 +414,19 @@ function init(): void {
       screen_width: window.screen?.width,
       screen_height: window.screen?.height,
       language: navigator.language,
-      landing_path: window.location.pathname,
+      landing_path: pageArriveeAvecProvenance(),
     });
   }
 
   attachListenersOnce();
+  suivreVitesse(cheminNormalise(window.location.pathname));
 }
 
-export function trackPageView(path: string, pageTitle?: string): void {
+export function trackPageView(rawPath: string, pageTitle?: string): void {
   init();
   if (!initialized) return;
+  // Une page = une adresse : les paramètres (?gclid=…, ?utm_…) ne créent pas de pages distinctes.
+  const path = cheminNormalise(rawPath);
 
   // Refresh session if it expired since last action
   const { id, isNew } = getOrCreateSession();
@@ -319,7 +441,7 @@ export function trackPageView(path: string, pageTitle?: string): void {
         screen_width: window.screen?.width,
         screen_height: window.screen?.height,
         language: navigator.language,
-        landing_path: path,
+        landing_path: path + parametresProvenance(window.location.search),
       });
     }
   }
@@ -331,6 +453,7 @@ export function trackPageView(path: string, pageTitle?: string): void {
   currentPath = path;
   currentMaxScrollPct = 0;
   currentAccumulatedMs = 0;
+  erreursPageCourante = 0;
   lastVisibleAt = document.visibilityState === "visible" ? Date.now() : 0;
 
   enqueue({
@@ -349,7 +472,7 @@ export function identify(email: string): void {
   enqueue({
     type: "identify",
     email,
-    path: currentPath ?? window.location.pathname,
+    path: currentPath ?? cheminNormalise(window.location.pathname),
   });
   void flush();
 }
@@ -363,7 +486,7 @@ export function trackEvent(
   enqueue({
     type: "event",
     event_name,
-    path: currentPath ?? window.location.pathname,
+    path: currentPath ?? cheminNormalise(window.location.pathname),
     properties,
   });
   touchSession();

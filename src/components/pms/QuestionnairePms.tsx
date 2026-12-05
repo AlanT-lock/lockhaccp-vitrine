@@ -10,7 +10,7 @@ import { ChoixZones } from "@/components/pms/ChoixZones";
 import { SurfacesZone } from "@/components/pms/SurfacesZone";
 import type { ResultatPms } from "@/components/pms/PageFin";
 import { Recapitulatif } from "@/components/pms/Recapitulatif";
-import { trackEvent } from "@/lib/analytics";
+import { identify, trackEvent } from "@/lib/analytics";
 import { signalerConversion } from "@/lib/conversions";
 import { ErreurPms, genererPms } from "@/lib/pms/api";
 import { METIERS } from "@/lib/pms/genere/metiers";
@@ -142,6 +142,9 @@ export function QuestionnairePms({ onEnCours, onGenere }: Props) {
     try {
       const r = await genererPms(reponses, siteWeb);
       trackEvent("pms_genere", { metier: reponses.metier });
+      // Rattache les statistiques de visite à la demande (comme pour les formulaires de contact).
+      const email = String(reponses["coordonnees.email"] ?? "").trim();
+      if (email) identify(email);
       signalerConversion("conversion_pms_genere");
       effacerBrouillon();
       setTermine(true);
