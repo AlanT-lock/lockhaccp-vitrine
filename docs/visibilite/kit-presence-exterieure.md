@@ -5,7 +5,7 @@ Préparé le 2 octobre 2026, mis à jour le 17 novembre 2026. Tout est prêt à 
 **Ce qui a changé au 17 novembre 2026 (à reporter sur les fiches déjà publiées)**
 - **Essai gratuit : 14 jours** (et non plus 1 mois), sans carte bancaire.
 - **Prix : on met toujours en avant le paiement annuel**, ramené au mois : **20,75 € par mois** (249 € par an), ou 24,90 € au mois. L'offre de lancement à 14,90 € est terminée (31 octobre 2026) : ne plus la mentionner.
-- **Établissement supplémentaire : 3,92 € par mois en annuel** (47 € par an), ou 4,90 € au mois (et non plus 9,90 €).
+- **Établissement supplémentaire : 8,25 € par mois en annuel** (99 € par an), ou 9,90 € au mois (et non plus 4,90 €, depuis le 04/12/2026). Offre Pro : 14,90 € au mois ou 149 € par an.
 - **Températures** : l'application compare chaque relevé à la limite à ne pas dépasser (4 °C pour un frigo). Ne plus écrire « une consigne par équipement ».
 - **Nouveautés à citer** : capteurs de température connectés (option, achetés et non loués), lecture automatique des bons de livraison et des étiquettes, alertes rappels produits, fonctionnement hors connexion, offre Pro.
 
@@ -21,8 +21,8 @@ Préparé le 2 octobre 2026, mis à jour le 17 novembre 2026. Tout est prêt à 
 - **Plateformes** : iPhone, iPad, Android, navigateur web
 - **Langue** : français
 - **Pour qui** : restaurants, restauration rapide, traiteurs, boulangeries, boucheries, crèches et cuisines collectives
-- **Prix** : 20,75 € par mois et par établissement en paiement annuel (249 € par an, soit 2 mois offerts), ou 24,90 € au mois ; toutes fonctions incluses. Établissement supplémentaire : 3,92 € par mois en annuel (47 € par an), ou 4,90 € au mois. Sans engagement.
-- **Offre Pro** : 24,92 € par mois en annuel (299 € par an), ou 29,90 € au mois : la même chose avec 500 lectures automatiques par mois et par établissement (20 dans l'offre de base).
+- **Prix** : 20,75 € par mois et par établissement en paiement annuel (249 € par an, soit 2 mois offerts), ou 24,90 € au mois ; toutes fonctions incluses. Établissement supplémentaire : 8,25 € par mois en annuel (99 € par an), ou 9,90 € au mois. Sans engagement.
+- **Offre Pro** : 24,92 € par mois en annuel (299 € par an), ou 29,90 € au mois (établissement supplémentaire : 149 € par an ou 14,90 € au mois) : la même chose avec 500 lectures automatiques par mois et par établissement (20 dans l'offre de base).
 - **Essai gratuit** : 14 jours, sans carte bancaire
 - **En plus** : générateur gratuit de Plan de Maîtrise Sanitaire personnalisé, en ligne ; capteurs de température connectés en option (passerelle 200 €, capteur 60 €, paiement unique, sans abonnement capteurs)
 
@@ -185,4 +185,4 @@ Liens :
 - [ ] Page LinkedIn LockHACCP
 - [ ] E-mail à La Toque, L'Hôtellerie Restauration, Zola
 - [ ] Un partage du PMS gratuit dans 2 ou 3 groupes
-- [ ] Fiches déjà publiées (App Store, Google Play, annuaires, LinkedIn, Google Business) : essai 14 jours, prix annuel en avant, établissement supplémentaire à 3,92 € en annuel, plus d'offre de lancement, « limite de 4 °C » au lieu de « consigne par équipement »
+- [ ] Fiches déjà publiées (App Store, Google Play, annuaires, LinkedIn, Google Business) : essai 14 jours, prix annuel en avant, établissement supplémentaire à 8,25 € en annuel (9,90 € au mois), plus d'offre de lancement, « limite de 4 °C » au lieu de « consigne par équipement »

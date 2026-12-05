@@ -19,9 +19,10 @@ describe("softwareAppJsonLd", () => {
   });
   it("offre Pro : 29,90 € par mois, 299 € par an (dix mois payés)", () => {
     expect(PRO_PRICING.mainMonthly).toBe(29.9);
-    expect(PRO_PRICING.extraMonthly).toBe(9.9);
-    expect(CURRENT_PRICING.extraMonthly).toBe(4.9);
-    expect(CURRENT_PRICING.extraYearly).toBe(47);
+    expect(PRO_PRICING.extraMonthly).toBe(14.9);
+    expect(PRO_PRICING.extraYearly).toBe(149);
+    expect(CURRENT_PRICING.extraMonthly).toBe(9.9);
+    expect(CURRENT_PRICING.extraYearly).toBe(99);
     expect(PRO_PRICING.mainYearly).toBe(299);
   });
   it("n'annonce l'offre Pro (29,90 €) qu'une fois en vente", () => {

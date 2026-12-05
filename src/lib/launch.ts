@@ -37,27 +37,28 @@ export const LAUNCH_PRICING: PricingGrid = {
 };
 
 /**
- * Grille courante : en vigueur à partir du 1er novembre 2026. L'établissement
- * supplémentaire garde le prix de lancement (décision du 28/10/2026).
+ * Grille courante : en vigueur à partir du 1er novembre 2026. Établissement
+ * supplémentaire : 9,90 € par mois ou 99 € par an, dix mois payés (décision
+ * du 04/12/2026).
  */
 export const CURRENT_PRICING: PricingGrid = {
   mainMonthly: 24.9,
   mainYearly: 249,
-  extraMonthly: 4.9,
-  extraYearly: 47,
+  extraMonthly: 9.9,
+  extraYearly: 99,
   annualDiscountLabel: "2 mois offerts (soit 17 % de remise)",
 };
 
 /**
  * Offre Pro (décision du 28/10/2026, quota revu le 13/11/2026) : 500 lectures
  * IA par mois et par établissement. Mêmes montants que dans l'app et la console. Établissement
- * supplémentaire : 9,90 € par mois ou 99 € par an.
+ * supplémentaire : 14,90 € par mois ou 149 € par an (décision du 04/12/2026).
  */
 export const PRO_PRICING: PricingGrid = {
   mainMonthly: 29.9,
   mainYearly: 299,
-  extraMonthly: 9.9,
-  extraYearly: 99,
+  extraMonthly: 14.9,
+  extraYearly: 149,
   annualDiscountLabel: "2 mois offerts (soit 17 % de remise)",
 };
 

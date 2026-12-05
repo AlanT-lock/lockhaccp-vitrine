@@ -7,7 +7,7 @@ describe("affichage des tarifs annuels", () => {
     expect(formatPriceEUR(mensuelEquivalent(CURRENT_PRICING.mainYearly))).toBe("20,75€");
   });
   it("établissement supplémentaire et Pro arrondis au centime", () => {
-    expect(formatPriceEUR(mensuelEquivalent(CURRENT_PRICING.extraYearly))).toBe("3,92€");
+    expect(formatPriceEUR(mensuelEquivalent(CURRENT_PRICING.extraYearly))).toBe("8,25€");
     expect(formatPriceEUR(mensuelEquivalent(PRO_PRICING.mainYearly))).toBe("24,92€");
   });
   it("l'équivalent mensuel en annuel est toujours sous le prix au mois", () => {
