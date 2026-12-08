@@ -40,7 +40,7 @@ l'historique » est désactivée : c'est la balise page_view ci-dessus qui compt
 | `conversion_telephone`      | Clic sur un numéro de téléphone                              |                                     |
 | `conversion_email`          | Clic sur une adresse e-mail                                  |                                     |
 
-## Campagne « Application HACCP » (décembre 2026) : conversions créées, conteneur à publier
+## Campagne « Application HACCP » (décembre 2026) : conversions en ligne
 
 La page `/application-pms` a pour objectif la demande de démo (formulaire dans la page, code
 promo de −15 % à vie remis à la fin de la démo). La campagne Google Ads dédiée à l'application
@@ -54,9 +54,9 @@ optimise sur cet objectif. Trois événements du site partent vers Google Ads :
 | Clic store         | `7935671495` | `cljWCMf5gsgdEPPm3vBE` | `conversion_app`         | balise 21 / déclencheur 18 | secondaire (observation) |
 
 Les balises sont du même type que les balises PMS (« Suivi des conversions Google Ads », ID
-`18490045299`, consentement `ad_storage` exigé). Elles ont été créées dans l'espace de travail
-par défaut le 08/12/2026 et **ne sont pas publiées** : tant que le conteneur n'est pas publié
-(« Envoyer » dans Tag Manager), aucune de ces trois conversions ne remonte dans Google Ads.
+`18490045299`, consentement `ad_storage` exigé). Elles sont en ligne depuis le 08/12/2026 :
+version 7 du conteneur (« V7 Conversions Application HACCP »), qui n'ajoute que ces 3 balises
+et leurs 3 déclencheurs à la version 6. Retour arrière : republier la version 6.
 
 Pour que les campagnes PMS ne changent pas d'objectif :
 
