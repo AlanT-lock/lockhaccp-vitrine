@@ -40,22 +40,32 @@ l'historique » est désactivée : c'est la balise page_view ci-dessus qui compt
 | `conversion_telephone`      | Clic sur un numéro de téléphone                              |                                     |
 | `conversion_email`          | Clic sur une adresse e-mail                                  |                                     |
 
-## Campagne « Application HACCP » (décembre 2026) : conversions à brancher
+## Campagne « Application HACCP » (décembre 2026) : conversions créées, conteneur à publier
 
 La page `/application-pms` a pour objectif la demande de démo (formulaire dans la page, code
-promo de −15 % à vie remis à la fin de la démo). Pour que la campagne Google Ads dédiée à
-l'application optimise sur cet objectif, trois événements du site doivent partir vers Google Ads.
-Aucun n'y part tant que les lignes ci-dessous ne sont pas faites :
+promo de −15 % à vie remis à la fin de la démo). La campagne Google Ads dédiée à l'application
+(« Application HACCP (réseau de recherche) », id `24606664308`, créée en pause le 08/12/2026)
+optimise sur cet objectif. Trois événements du site partent vers Google Ads :
 
-| Action de conversion Google Ads | Événement du site | Rôle dans la campagne |
-| ------------------------------- | ----------------- | --------------------- |
-| Démo demandée                   | `conversion_demo` | principale (objectif propre à la campagne, pour ne pas toucher aux campagnes PMS) |
-| Inscription (clic)              | `conversion_inscription` | secondaire (observation) |
-| Clic store                      | `conversion_app`  | secondaire (observation) |
+| Action de conversion Google Ads | Id | Libellé | Événement du site | Balise / déclencheur Tag Manager | Rôle |
+| --- | --- | --- | --- | --- | --- |
+| Démo demandée      | `7935671489` | `dE2RCMH5gsgdEPPm3vBE` | `conversion_demo`        | balise 19 / déclencheur 16 | principale (catégorie « Prise de rendez-vous ») |
+| Inscription (clic) | `7935671492` | `WeLjCMT5gsgdEPPm3vBE` | `conversion_inscription` | balise 20 / déclencheur 17 | secondaire (observation) |
+| Clic store         | `7935671495` | `cljWCMf5gsgdEPPm3vBE` | `conversion_app`         | balise 21 / déclencheur 18 | secondaire (observation) |
 
-Pour chacune : créer l'action de conversion dans Google Ads, puis dans Tag Manager une balise
-« Suivi des conversions Google Ads » (ID `18490045299`, libellé de l'action) déclenchée par
-l'événement personnalisé du même nom, consentement `ad_storage` exigé, et publier le conteneur.
+Les balises sont du même type que les balises PMS (« Suivi des conversions Google Ads », ID
+`18490045299`, consentement `ad_storage` exigé). Elles ont été créées dans l'espace de travail
+par défaut le 08/12/2026 et **ne sont pas publiées** : tant que le conteneur n'est pas publié
+(« Envoyer » dans Tag Manager), aucune de ces trois conversions ne remonte dans Google Ads.
+
+Pour que les campagnes PMS ne changent pas d'objectif :
+
+- l'objectif de compte « Prise de rendez-vous » n'est pas utilisé pour les enchères
+  (`biddable = false`) : les deux campagnes PMS, qui suivent les objectifs du compte, ne
+  comptent donc pas les démos ;
+- la campagne « Application HACCP » a ses propres objectifs (niveau campagne) : seule
+  « Prise de rendez-vous » sert aux enchères ; envoi de formulaire, page vue, inscription et
+  clic sortant y sont en observation.
 
 `conversion_inscription` mesure le clic vers `app.lockhaccp.fr`, pas la création du compte :
 celle-ci se passe dans l'application (autre dépôt) et sur les stores, où ce conteneur n'est pas

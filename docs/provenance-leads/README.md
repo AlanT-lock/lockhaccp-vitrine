@@ -83,12 +83,21 @@ Source du prospect : `demo`. Si Closera refuse cette source (réponse 400, 422 o
 `errors`), le prospect est renvoyé une fois avec la source `pms` : la note commence toujours
 par « Démo demandée ». Une panne (réseau, délai, jeton refusé) n'est pas retentée.
 
-À faire pour la mise en ligne : déployer la fonction, puis envoyer une demande de démo de
-test et vérifier la fiche dans Closera (source acceptée, note, clic publicitaire).
+Déployée le 08/12/2026 : version 15 de `send-contact-notification`, par l'API, sous la même
+forme que `generer-pms` (un `index.ts` d'une ligne qui importe
+`supabase/functions/send-contact-notification/index.ts` de ce dépôt depuis
+`raw.githubusercontent.com`, au commit `40dcc48`). Modifier la fonction demande donc de pousser
+le commit puis de redéployer en pointant sur lui. `verify_jwt` est resté à `true`, comme sur la
+version 14 (le site appelle la fonction avec sa clé publique, ce qui suffit) ; `supabase/config.toml`
+indique `false`, valeur qu'appliquerait un déploiement par la ligne de commande :
 
 ```bash
 supabase functions deploy send-contact-notification --project-ref ndoxvlikhmmixvhuqczs --no-verify-jwt
 ```
+
+Reste à faire : envoyer une demande de démo de test et vérifier la fiche dans Closera (source
+acceptée, note, clic publicitaire). Le démarrage de la version 15 a été vérifié, pas l'arrivée
+d'un prospect.
 
 La remise annoncée (−15 %) est écrite à deux endroits : `REMISE_DEMO_POURCENT` dans
 `src/lib/launch.ts` (site) et le texte de la fonction (note Closera, e-mail de confirmation).
