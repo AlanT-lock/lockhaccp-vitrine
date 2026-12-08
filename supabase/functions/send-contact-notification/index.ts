@@ -1,6 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { construireProspectDemo, envoyerProspectDemo, lireDemandeDemo, lireProvenance } from "../_shared/demo/closera_demo.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+// Mêmes secrets que la fonction generer-pms : les demandes de démo arrivent dans le même CRM.
+const CLOSERA_API_URL = Deno.env.get("CLOSERA_API_URL") ?? "https://closera.fr/api/extension/leads";
+const CLOSERA_API_TOKEN = Deno.env.get("CLOSERA_API_TOKEN") ?? "";
 
 const ALLOWED_ORIGINS = [
   "https://lockhaccp.fr",
@@ -54,6 +58,29 @@ interface ContactNotificationRequest {
   phone?: string;
   companySize?: string;
   message?: string;
+  /** Page du formulaire de démo (« /application-pms »…). */
+  page?: string;
+  /** Provenance de la visite (src/lib/provenance.ts), transmise à Closera avec une demande de démo. */
+  provenance?: unknown;
+}
+
+/**
+ * Demande de démo → prospect dans Closera, comme un PMS généré. N'empêche jamais l'envoi
+ * des e-mails : une erreur est seulement journalisée et renvoyée dans la réponse.
+ */
+async function transmettreDemoAuCrm(corps: unknown): Promise<{ envoye: boolean; lead_id?: string; source?: string; erreur?: string }> {
+  const demande = lireDemandeDemo(corps);
+  if (!demande) return { envoye: false, erreur: "demande incomplète" };
+  if (!CLOSERA_API_TOKEN) return { envoye: false, erreur: "secret CLOSERA_API_TOKEN absent" };
+  try {
+    const prospect = construireProspectDemo(demande, new Date(), lireProvenance(corps), crypto.randomUUID());
+    const { lead_id, source } = await envoyerProspectDemo(CLOSERA_API_URL, CLOSERA_API_TOKEN, prospect);
+    return { envoye: true, lead_id, source };
+  } catch (e) {
+    const erreur = e instanceof Error ? e.message : String(e);
+    console.error("[send-contact-notification] Closera :", erreur);
+    return { envoye: false, erreur: erreur.slice(0, 300) };
+  }
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -75,6 +102,8 @@ const handler = async (req: Request): Promise<Response> => {
     const data: ContactNotificationRequest = await req.json();
 
     const isDemo = data.type === "demo";
+    // Avant les e-mails : une panne de Resend ne doit pas faire perdre le prospect.
+    const closera = isDemo ? await transmettreDemoAuCrm(data) : null;
     const subject = isDemo
       ? `Nouvelle demande de démo - ${data.companyName || data.contactName || ""}`
       : `Nouveau message de contact - ${data.contactName || ""}`;
@@ -106,6 +135,14 @@ const handler = async (req: Request): Promise<Response> => {
           <tr>
             <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Message</td>
             <td style="padding: 10px; border: 1px solid #ddd; white-space: pre-wrap;">${esc(data.message) || "Aucun message"}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Page</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">${esc(data.page) || "-"}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Closera</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">${closera?.envoye ? "Prospect créé" : `Non transmis : ${esc(closera?.erreur) || "erreur inconnue"}`}</td>
           </tr>
         </table>
         <p style="margin-top: 20px; color: #666;">
@@ -185,7 +222,8 @@ const handler = async (req: Request): Promise<Response> => {
           <h1 style="color: #003F83;">Merci pour votre demande de démonstration !</h1>
           <p>Bonjour ${esc(data.contactName)},</p>
           <p>Nous avons bien reçu votre demande de démonstration pour <strong>${esc(data.companyName)}</strong>.</p>
-          <p>Notre équipe vous contactera dans les plus brefs délais pour organiser une présentation personnalisée de LockHACCP.</p>
+          <p>Nous vous recontactons sous 24 h pour fixer le créneau de votre démonstration : 30 minutes en visio, sur votre établissement.</p>
+          <p><strong>À la fin de la démo, vous recevez un code promo de -15 % à vie sur votre abonnement LockHACCP.</strong></p>
           <p>En attendant, n'hésitez pas à consulter nos ressources sur notre site.</p>
           <br/>
           <p>Cordialement,</p>
@@ -224,7 +262,8 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, notificationResult, confirmationResult }),
+      // Le détail d'une erreur Closera reste dans les journaux et dans l'e-mail interne.
+      JSON.stringify({ success: true, notificationResult, confirmationResult, closera: closera && { envoye: closera.envoye } }),
       {
         status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },

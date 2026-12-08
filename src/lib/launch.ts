@@ -75,6 +75,17 @@ export const RELECTURES_IA_PAR_MOIS = 20;
 /** Lectures IA de l'offre Pro, par mois et par établissement. */
 export const LECTURES_IA_PRO = 500;
 
+/**
+ * Remise à vie du code promo remis à la fin d'une démonstration (décision du 08/12/2026).
+ * S'applique à l'abonnement tant qu'il reste actif.
+ */
+export const REMISE_DEMO_POURCENT = 15;
+
+/** Prix après la remise de démonstration, arrondi à l'euro (affichage « environ »). */
+export function prixApresRemiseDemo(prix: number): number {
+  return Math.round(prix * (1 - REMISE_DEMO_POURCENT / 100));
+}
+
 /** Tous les prix sont TTC : LockHACCP n'est pas assujetti à la TVA. */
 export const MENTION_TVA = "TVA non applicable, art. 293 B du CGI";
 

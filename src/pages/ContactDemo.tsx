@@ -1,18 +1,11 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowRight, CheckCircle, Calendar, Gift, Users, Headphones, Clock, Check, Thermometer, Package, Tag, SprayCan, FileSearch, Building2, Video, Smartphone } from "lucide-react";
+import { ArrowRight, Calendar, Gift, Users, Clock, Check, Thermometer, Package, Tag, SprayCan, FileSearch, Building2, Video, Smartphone } from "lucide-react";
 import { Accent, Surtitre, TITRE_H2 } from "@/components/design/elements";
 import { APP_URL } from "@/lib/links";
-import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { contactDemoSchema } from "@/lib/validation";
-import { identify, trackEvent } from "@/lib/analytics";
-import { signalerConversion } from "@/lib/conversions";
+import { FormulaireDemo } from "@/components/FormulaireDemo";
+import { REMISE_DEMO_POURCENT } from "@/lib/launch";
 import { Seo } from "@/components/Seo";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo-jsonld";
 import { SectionEtapes } from "@/components/SectionsContenu";
@@ -25,6 +18,7 @@ const ETAPES_DEMO = [
   { titre: "Nous vous recontactons sous 24 h", texte: "Par e-mail ou par téléphone, pour fixer un créneau qui vous convient." },
   { titre: "Vous recevez un lien Google Meet", texte: "Rien à installer : la démonstration se suit depuis un ordinateur, une tablette ou un téléphone." },
   { titre: "30 minutes sur votre cas", texte: "Relevés de température, réceptions, nettoyage, traçabilité : nous montrons ce qui vous concerne et répondons à vos questions." },
+  { titre: `Vous recevez votre code promo de −${REMISE_DEMO_POURCENT} %`, texte: `À la fin de la démonstration, nous vous remettons un code promo de −${REMISE_DEMO_POURCENT} % à vie sur votre abonnement LockHACCP : la remise s'applique tant que l'abonnement reste actif.` },
   { titre: "Vous testez pendant 14 jours", texte: "Si l'application vous convient, vous l'essayez gratuitement pendant 14 jours, sans carte bancaire et sans engagement." },
 ];
 
@@ -49,8 +43,9 @@ const A_PREPARER = [
 
 const FAQ_DEMO = [
   { question: "La démonstration est-elle payante ?", answer: "Non, elle est gratuite et ne vous engage à rien." },
+  { question: `Comment obtenir le code promo de −${REMISE_DEMO_POURCENT} % ?`, answer: `Il est remis à la fin de la démonstration, à chaque établissement qui y assiste. Il donne −${REMISE_DEMO_POURCENT} % à vie sur l'abonnement LockHACCP : la remise s'applique tant que l'abonnement reste actif. Vous le saisissez au moment de vous abonner, après vos 14 jours d'essai gratuit.` },
   { question: "Combien de temps dure la démonstration ?", answer: "Environ 30 minutes, en visio sur Google Meet, centrées sur votre établissement et vos questions." },
-  { question: "Démo ou essai direct : que choisir ?", answer: "La démo convient si vous voulez être guidé et poser vos questions sur le contrôle sanitaire. L'essai direct de 14 jours convient si vous préférez découvrir l'application seul, à votre rythme. Les deux sont gratuits et sans engagement." },
+  { question: "Démo ou essai direct : que choisir ?", answer: `La démo convient si vous voulez être guidé et poser vos questions sur le contrôle sanitaire. Elle donne aussi droit au code promo de −${REMISE_DEMO_POURCENT} % à vie. L'essai direct de 14 jours convient si vous préférez découvrir l'application seul, à votre rythme. Les deux sont gratuits et sans engagement, et vous pouvez faire les deux.` },
   { question: "Faut-il installer quelque chose pour la démo ?", answer: "Non. Vous recevez un lien Google Meet, qui s'ouvre depuis un navigateur ou l'application Meet." },
   { question: "Puis-je essayer LockHACCP sans démonstration ?", answer: "Oui. L'essai gratuit de 14 jours est accessible directement, sans carte bancaire et sans engagement." },
   { question: "L'application fonctionne-t-elle sans connexion internet ?", answer: "Oui. L'application fonctionne hors connexion, même dans une chambre froide ou une réserve où le réseau passe mal." },
@@ -58,112 +53,6 @@ const FAQ_DEMO = [
 ];
 
 const ContactDemo = () => {
-  const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const [formData, setFormData] = useState({
-    companyName: "",
-    contactName: "",
-    email: "",
-    phone: "",
-    companySize: "",
-    message: "",
-  });
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear error when user types
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
-  };
-
-  const handleSelectChange = (value: string) => {
-    setFormData((prev) => ({ ...prev, companySize: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrors({});
-    
-    // Validate form data
-    const result = contactDemoSchema.safeParse(formData);
-    if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
-        if (err.path[0]) {
-          fieldErrors[err.path[0] as string] = err.message;
-        }
-      });
-      setErrors(fieldErrors);
-      toast({
-        title: "Erreur de validation",
-        description: "Veuillez corriger les champs en erreur.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      // Client chargé à l'envoi seulement : la page s'affiche sans ses ~50 Ko.
-      const { supabase } = await import("@/integrations/supabase/client");
-      const { error } = await supabase.from("contact_requests").insert({
-        company_name: result.data.companyName,
-        contact_name: result.data.contactName,
-        email: result.data.email,
-        phone: result.data.phone || null,
-        company_size: result.data.companySize || null,
-        message: `[DEMANDE DE DÉMO] ${result.data.message || "Demande de démonstration gratuite"}`,
-      });
-
-      if (error) throw error;
-
-      // Send email notification
-      try {
-        await supabase.functions.invoke("send-contact-notification", {
-          body: {
-            type: "demo",
-            contactName: result.data.contactName,
-            email: result.data.email,
-            companyName: result.data.companyName,
-            phone: result.data.phone,
-            companySize: result.data.companySize,
-            message: result.data.message,
-          },
-        });
-      } catch (emailError) {
-        console.error("Failed to send email notification:", emailError);
-        // Don't fail the form submission if email fails
-      }
-
-      identify(result.data.email);
-      trackEvent("form_submit", {
-        form: "demo",
-        company_size: result.data.companySize ?? null,
-      });
-      signalerConversion("conversion_demo");
-
-      setIsSubmitted(true);
-      toast({
-        title: "Demande de démo envoyée !",
-        description: "Nous vous recontactons sous 24 h pour fixer le créneau.",
-      });
-    } catch {
-      toast({
-        title: "Erreur",
-        description: "Une erreur est survenue. Veuillez réessayer.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const benefits = [
     {
       icon: Calendar,
@@ -171,14 +60,14 @@ const ContactDemo = () => {
       description: "30 minutes pour découvrir toutes les fonctionnalités adaptées à vos besoins.",
     },
     {
-      icon: Users,
-      title: "Essai gratuit de 14 jours",
-      description: "Testez LockHACCP sans engagement avec toutes les fonctionnalités.",
+      icon: Gift,
+      title: `Code promo de −${REMISE_DEMO_POURCENT} % à vie`,
+      description: "Remis à la fin de la démo, valable sur votre abonnement tant qu'il reste actif.",
     },
     {
-      icon: Headphones,
-      title: "Accompagnement dédié",
-      description: "Un expert vous accompagne dans la prise en main de l'application.",
+      icon: Users,
+      title: "Essai gratuit de 14 jours",
+      description: "Testez LockHACCP sans carte bancaire et sans engagement, avec toutes les fonctionnalités.",
     },
     {
       icon: Clock,
@@ -189,7 +78,7 @@ const ContactDemo = () => {
 
   return (
     <div className="min-h-screen">
-      <Seo title="Demander une démo gratuite du logiciel HACCP" description="Réservez 30 min de démonstration personnalisée du logiciel HACCP LockHACCP. Découvrez comment digitaliser vos contrôles sanitaires dès demain." path="/demander-demo" jsonLd={[breadcrumbJsonLd([{name:"Accueil",path:"/"},{name:"Demander une démo",path:"/demander-demo"}]), faqJsonLd(FAQ_DEMO)]} />
+      <Seo title="Demander une démo gratuite du logiciel HACCP" description={`Réservez 30 min de démonstration gratuite du logiciel HACCP LockHACCP. À la fin de la démo : code promo de −${REMISE_DEMO_POURCENT} % à vie sur votre abonnement.`} path="/demander-demo" jsonLd={[breadcrumbJsonLd([{name:"Accueil",path:"/"},{name:"Demander une démo",path:"/demander-demo"}]), faqJsonLd(FAQ_DEMO)]} />
       <Navbar />
 
       <main>
@@ -200,14 +89,14 @@ const ContactDemo = () => {
               <div className="lg:col-span-5 lg:sticky lg:top-32">
                 <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-secondary/30 bg-white/70 px-4 py-1.5 text-sm font-semibold text-secondary-texte shadow-sm">
                   <Gift className="h-4 w-4" />
-                  Essai gratuit de 14 jours inclus
+                  −{REMISE_DEMO_POURCENT} % à vie à la fin de votre démo
                 </p>
                 <h1 className="font-heading text-[clamp(2.3rem,5vw,4rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-foreground">
                   Demandez votre <Accent>démo gratuite</Accent>
                 </h1>
                 <p className="mt-6 text-lg leading-relaxed text-muted-foreground sm:text-xl">
-                  Découvrez comment LockHACCP peut simplifier votre conformité HACCP. Notre équipe vous accompagne dans la
-                  mise en place de votre solution.
+                  30 minutes en visio pour voir l'application sur votre cas et poser vos questions. À la fin de la démo, vous
+                  recevez un code promo de −{REMISE_DEMO_POURCENT} % à vie sur votre abonnement.
                 </p>
                 <h2 className="sr-only">Ce que comprend la démonstration</h2>
                 <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -226,143 +115,7 @@ const ContactDemo = () => {
               </div>
 
               <div className="lg:col-span-7">
-                {isSubmitted ? (
-                  <div className="rounded-[2rem] border border-white/80 bg-white/90 p-10 text-center shadow-[0_40px_80px_-45px_hsl(211_100%_20%/0.5)] sm:p-14">
-                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-                      <CheckCircle className="h-8 w-8 text-emerald-600" />
-                    </div>
-                    <h2 className="mb-4 font-heading text-2xl font-extrabold text-foreground">Demande de démo envoyée !</h2>
-                    <p className="mb-6 text-muted-foreground">
-                      Merci pour votre intérêt pour LockHACCP. Notre équipe vous contactera dans les prochaines 24h pour
-                      organiser votre démonstration gratuite.
-                    </p>
-                    <Button variant="outline" onClick={() => setIsSubmitted(false)}>
-                      Envoyer une autre demande
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="rounded-[2rem] border border-white/80 bg-white/90 p-7 shadow-[0_40px_80px_-45px_hsl(211_100%_20%/0.5)] sm:p-10">
-                    <h2 className="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Planifiez votre démonstration</h2>
-                    <p className="mb-8 mt-2 text-muted-foreground">Remplissez le formulaire et nous vous recontacterons rapidement.</p>
-
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="companyName">Nom de l'entreprise *</Label>
-                        <Input
-                          className="h-12 rounded-xl"
-                          id="companyName"
-                          name="companyName"
-                          placeholder="Restaurant Le Gourmet"
-                          value={formData.companyName}
-                          onChange={handleInputChange}
-                          maxLength={100}
-                          required
-                        />
-                        {errors.companyName && (
-                          <p className="text-sm text-destructive">{errors.companyName}</p>
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="contactName">Votre nom *</Label>
-                        <Input
-                          className="h-12 rounded-xl"
-                          id="contactName"
-                          name="contactName"
-                          placeholder="Jean Dupont"
-                          value={formData.contactName}
-                          onChange={handleInputChange}
-                          maxLength={100}
-                          required
-                        />
-                        {errors.contactName && (
-                          <p className="text-sm text-destructive">{errors.contactName}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="email">Email professionnel *</Label>
-                        <Input
-                          className="h-12 rounded-xl"
-                          id="email"
-                          name="email"
-                          type="email"
-                          placeholder="contact@restaurant.fr"
-                          value={formData.email}
-                          onChange={handleInputChange}
-                          maxLength={255}
-                          required
-                        />
-                        {errors.email && (
-                          <p className="text-sm text-destructive">{errors.email}</p>
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="phone">Téléphone *</Label>
-                        <Input
-                          className="h-12 rounded-xl"
-                          id="phone"
-                          name="phone"
-                          type="tel"
-                          placeholder="06 12 34 56 78"
-                          value={formData.phone}
-                          onChange={handleInputChange}
-                          required
-                        />
-                        {errors.phone && (
-                          <p className="text-sm text-destructive">{errors.phone}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="companySize">Taille de votre établissement</Label>
-                      <Select onValueChange={handleSelectChange} value={formData.companySize}>
-                        <SelectTrigger id="companySize" className="h-12 rounded-xl">
-                          <SelectValue placeholder="Sélectionnez une option" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1-10">1-10 employés</SelectItem>
-                          <SelectItem value="11-25">11-25 employés</SelectItem>
-                          <SelectItem value="26-50">26-50 employés</SelectItem>
-                          <SelectItem value="50+">Plus de 50 employés</SelectItem>
-                          <SelectItem value="multi">Multi-établissements</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="message">Message (optionnel)</Label>
-                      <Textarea
-                        id="message"
-                        name="message"
-                        placeholder="Décrivez vos besoins spécifiques..."
-                        rows={4}
-                        className="rounded-xl"
-                        value={formData.message}
-                        onChange={handleInputChange}
-                        maxLength={2000}
-                      />
-                      {errors.message && (
-                        <p className="text-sm text-destructive">{errors.message}</p>
-                      )}
-                    </div>
-
-                    <Button
-                      type="submit"
-                      variant="hero"
-                      size="xl"
-                      className="group w-full"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? "Envoi en cours..." : "Demander ma démo gratuite"}
-                      <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </form>
-                  </div>
-                )}
+                <FormulaireDemo page="/demander-demo" />
               </div>
             </div>
           </div>
@@ -423,7 +176,9 @@ const ContactDemo = () => {
                   <div className="rounded-2xl bg-white/[0.08] p-5">
                     <Video className="h-6 w-6 text-secondary" />
                     <p className="mt-3 font-heading font-bold">La démo</p>
-                    <p className="mt-1 text-sm text-white/75">30 minutes guidées en visio, sur votre cas, avec vos questions sur le contrôle sanitaire.</p>
+                    <p className="mt-1 text-sm text-white/75">
+                      30 minutes guidées en visio, sur votre cas, et un code promo de −{REMISE_DEMO_POURCENT} % à vie remis à la fin.
+                    </p>
                   </div>
                   <div className="rounded-2xl bg-white/[0.08] p-5">
                     <Smartphone className="h-6 w-6 text-secondary" />

@@ -1,7 +1,7 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Gift, Monitor, Package, ShieldCheck, Smartphone, SprayCan, Tablet, Tag, Thermometer, WifiOff } from "lucide-react";
+import { ArrowRight, Check, Gift, MessageCircleQuestion, Monitor, Package, Video, ShieldCheck, Smartphone, SprayCan, Tablet, Tag, Thermometer, WifiOff } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { FaqSection, type FaqItem } from "@/components/FaqSection";
@@ -11,7 +11,8 @@ import { BlocApplication } from "@/components/BlocApplication";
 import { TOUTES_FONCTIONNALITES } from "@/lib/fonctionnalites-liens";
 import { breadcrumbJsonLd, faqJsonLd, softwareAppJsonLd } from "@/lib/seo-jsonld";
 import { useMaintenant } from "@/hooks/useMaintenant";
-import { formatPriceEUR, getActivePricing, RELECTURES_IA_PAR_MOIS } from "@/lib/launch";
+import { formatPriceEUR, getActivePricing, prixApresRemiseDemo, RELECTURES_IA_PAR_MOIS, REMISE_DEMO_POURCENT } from "@/lib/launch";
+import { FormulaireDemo } from "@/components/FormulaireDemo";
 import { mensuelEquivalent } from "@/lib/tarifs-affichage";
 import { SIGNUP_URL } from "@/lib/links";
 import CTASection from "@/components/CTASection";
@@ -35,7 +36,16 @@ function faqs(prixAnnuel: string, prixMensuel: string): FaqItem[] {
   return [
     {
       question: "Combien coûte l'application HACCP ?",
-      answer: `${prixAnnuel} par mois et par établissement en paiement annuel, ou ${prixMensuel} au mois, toutes fonctionnalités incluses. L'essai est de 14 jours, sans carte bancaire et sans engagement.`,
+      answer: `${prixAnnuel} par mois et par établissement en paiement annuel, ou ${prixMensuel} au mois, toutes fonctionnalités incluses. L'essai est de 14 jours, sans carte bancaire et sans engagement. Le code promo remis à la fin d'une démonstration donne −${REMISE_DEMO_POURCENT} % à vie sur l'abonnement.`,
+    },
+    {
+      question: `Comment obtenir −${REMISE_DEMO_POURCENT} % à vie sur l'abonnement ?`,
+      answer: `En demandant une démonstration gratuite. Elle dure 30 minutes, en visio, et à la fin vous recevez un code promo de −${REMISE_DEMO_POURCENT} % à vie : la remise s'applique à votre abonnement tant qu'il reste actif. Vous saisissez le code au moment de vous abonner, après vos 14 jours d'essai gratuit.`,
+    },
+    {
+      question: "Comment se passe la démonstration de l'application ?",
+      answer:
+        "Vous remplissez le formulaire de cette page, nous vous recontactons sous 24 h pour fixer un créneau, puis vous recevez un lien Google Meet. La démonstration dure environ 30 minutes, sur les vrais écrans de l'application et sur votre cas : vos frigos, vos zones de nettoyage, vos réceptions. Elle est gratuite et ne vous engage à rien.",
     },
     ...FAQS,
   ];
@@ -119,11 +129,24 @@ const ATTENDUS_INSPECTEUR = [
 
 const LIEN = "font-semibold text-primary underline underline-offset-4";
 
+/** Ancre de la section « démo » : tous les boutons de démo de la page y mènent. */
+const ANCRE_DEMO = "demo";
+
+/** Ce que la démo apporte (affiché à gauche du formulaire). */
+const POINTS_DEMO = [
+  { icone: Video, titre: "30 minutes en visio", texte: "Sur Google Meet, depuis un téléphone ou un ordinateur. Rien à installer." },
+  { icone: Thermometer, titre: "Sur votre cuisine", texte: "Vos frigos, vos zones de nettoyage, vos réceptions : nous montrons ce qui vous concerne." },
+  { icone: MessageCircleQuestion, titre: "Vos questions sur le contrôle", texte: "Avec un formateur en hygiène alimentaire, qui sait ce que l'inspecteur demande à voir." },
+];
+
 const ApplicationPms = () => {
   const maintenant = useMaintenant();
   const tarif = getActivePricing(maintenant);
   const prixAnnuel = formatPriceEUR(mensuelEquivalent(tarif.mainYearly));
-  const listeFaq = faqs(prixAnnuel, formatPriceEUR(tarif.mainMonthly));
+  const prixMensuel = formatPriceEUR(tarif.mainMonthly);
+  const listeFaq = faqs(prixAnnuel, prixMensuel);
+  // Prix au mois après le code promo de la démo, arrondi à l'euro : toujours annoncé avec « environ ».
+  const prixAvecCode = formatPriceEUR(prixApresRemiseDemo(tarif.mainMonthly));
 
   return (
     <div className="min-h-screen">
@@ -154,20 +177,24 @@ const ApplicationPms = () => {
                 </h1>
                 <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl lg:mx-0">
                   Vos autocontrôles HACCP sur téléphone ou tablette : relevés de température, nettoyage, réception et
-                  traçabilité au quotidien, avec un historique prêt pour le contrôle. Paramétrée à partir de votre Plan de
-                  Maîtrise Sanitaire, gratuit.
+                  traçabilité au quotidien, avec un historique prêt pour le contrôle. Nous vous la montrons en 30 minutes,
+                  sur votre cas.
                 </p>
                 <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
                   <Button variant="hero" size="xl" asChild className="group">
-                    <a href={SIGNUP_URL}>
-                      Essayer l'application
+                    <a href={`#${ANCRE_DEMO}`}>
+                      Demander ma démo gratuite
                       <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                     </a>
                   </Button>
                   <Button variant="heroOutline" size="xl" asChild>
-                    <Link to="/plan-de-maitrise-sanitaire">Créer mon PMS gratuit</Link>
+                    <a href={SIGNUP_URL}>Essayer 14 jours gratuitement</a>
                   </Button>
                 </div>
+                <p className="mx-auto mt-5 inline-flex max-w-xl items-start gap-2 rounded-2xl bg-secondary-light px-4 py-2.5 text-left text-sm font-semibold text-secondary-texte lg:mx-0">
+                  <Gift className="mt-0.5 h-4 w-4 shrink-0" />
+                  À la fin de la démo, vous recevez un code promo de −{REMISE_DEMO_POURCENT} % à vie sur votre abonnement.
+                </p>
                 <p className="mt-6 text-foreground">
                   <span className="font-heading text-2xl font-extrabold text-primary">Dès {prixAnnuel}/mois</span>{" "}
                   <span className="text-muted-foreground">en annuel · 14 jours d'essai gratuit, sans carte bancaire</span>
@@ -180,12 +207,6 @@ const ApplicationPms = () => {
                     <img src="/badges/google-play.png" alt="Disponible sur Google Play" width={161} height={48} className="h-11 w-auto" />
                   </a>
                 </div>
-                <p className="mt-5 text-sm text-muted-foreground">
-                  Vous préférez qu'on vous la montre ?{" "}
-                  <Link to="/demander-demo" className={LIEN}>
-                    Demander une démo
-                  </Link>
-                </p>
               </div>
               <div className="lg:col-span-5">
                 <TelephoneHero
@@ -203,6 +224,63 @@ const ApplicationPms = () => {
         <section className="border-y border-border/70 bg-white/60 py-8">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <TrustBadges />
+          </div>
+        </section>
+
+        {/* Objectif de la page : la demande de démo, avec le code promo remis à la fin */}
+        <section id={ANCRE_DEMO} className="scroll-mt-24 pt-20 lg:pt-28">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Sur téléphone : le titre, puis le formulaire, puis le détail. Sur grand écran : le formulaire à droite. */}
+            <div className="grid grid-cols-1 items-start gap-x-14 gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+              <div className="lg:col-span-5 lg:row-start-1">
+                <Surtitre>Démo gratuite</Surtitre>
+                <h2 className={TITRE_H2}>Voyez l'application sur votre cas, en 30 minutes</h2>
+                <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+                  Une démonstration en visio, sur les vrais écrans de l'application, centrée sur votre établissement. Gratuite
+                  et sans engagement.
+                </p>
+              </div>
+              <div className="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+                <FormulaireDemo
+                  page="/application-pms"
+                  niveauTitre="h3"
+                  titre="Demandez votre démo gratuite"
+                  texte="Remplissez le formulaire : nous vous recontactons sous 24 h pour fixer un créneau qui vous convient."
+                />
+              </div>
+              <div className="lg:col-span-5 lg:row-start-2">
+                <ul className="space-y-3">
+                  {POINTS_DEMO.map(({ icone: Icone, titre, texte }) => (
+                    <li key={titre} className="flex items-start gap-4 rounded-2xl border border-border/80 bg-white/85 p-4">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
+                        <Icone className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <h3 className="font-heading font-bold text-foreground">{titre}</h3>
+                        <p className="mt-0.5 text-sm text-muted-foreground">{texte}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 rounded-2xl bg-secondary p-5 text-secondary-foreground">
+                  <p className="flex items-center gap-2 font-heading text-lg font-extrabold">
+                    <Gift className="h-5 w-5" />
+                    −{REMISE_DEMO_POURCENT} % à vie à la fin de la démo
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-secondary-foreground/85">
+                    Vous recevez un code promo valable sur votre abonnement tant qu'il reste actif : environ {prixAvecCode} par
+                    mois au lieu de {prixMensuel}.
+                  </p>
+                </div>
+                <p className="mt-5 text-sm text-muted-foreground">
+                  Vous préférez découvrir l'application seul ?{" "}
+                  <a href={SIGNUP_URL} className={LIEN}>
+                    Essayer 14 jours gratuitement
+                  </a>
+                  , sans carte bancaire.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -267,17 +345,29 @@ const ApplicationPms = () => {
                     {formatPriceEUR(mensuelEquivalent(tarif.extraYearly))} par mois en annuel, ou {formatPriceEUR(tarif.extraMonthly)} au mois.
                     Sans engagement, résiliable depuis l'application, sans frais caché.
                   </p>
-                  <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-white/10 p-4 text-sm leading-relaxed text-white/90">
+                    <Gift className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
+                    <span>
+                      <strong className="font-bold text-white">−{REMISE_DEMO_POURCENT} % à vie avec le code promo remis à la fin de la démo</strong> :
+                      environ {prixAvecCode} par mois au lieu de {prixMensuel}, tant que l'abonnement reste actif.
+                    </span>
+                  </p>
+                  <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <Button variant="accent" size="lg" asChild className="group">
-                      <a href={SIGNUP_URL}>
-                        Essayer 14 jours gratuitement
+                      <a href={`#${ANCRE_DEMO}`}>
+                        Demander ma démo gratuite
                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                       </a>
                     </Button>
                     <Button size="lg" asChild className="border-2 border-white/25 bg-white/10 text-white hover:bg-white/20">
-                      <Link to="/tarifs">Voir tous les tarifs</Link>
+                      <a href={SIGNUP_URL}>Essayer 14 jours gratuitement</a>
                     </Button>
                   </div>
+                  <p className="mt-5 text-sm">
+                    <Link to="/tarifs" className="font-semibold text-white underline underline-offset-4">
+                      Voir tous les tarifs
+                    </Link>
+                  </p>
                 </div>
               </div>
               <div className="p-8 sm:p-12">
@@ -486,8 +576,11 @@ const ApplicationPms = () => {
         <FaqSection items={listeFaq} title="Questions sur l'application HACCP" />
 
         <CTASection
-          titre="Prêt à passer vos contrôles HACCP sur téléphone ?"
-          texte="Créez votre compte et faites vos premiers relevés dès aujourd'hui. Votre Plan de Maîtrise Sanitaire gratuit paramètre l'application pour vous."
+          titre="Prêt à voir l'application HACCP sur votre cas ?"
+          texte={`Demandez votre démonstration gratuite de 30 minutes. À la fin, vous recevez un code promo de −${REMISE_DEMO_POURCENT} % à vie sur votre abonnement.`}
+          principal="demo"
+          lienDemo={`#${ANCRE_DEMO}`}
+          coches={["Démo gratuite, sans engagement", `−${REMISE_DEMO_POURCENT} % à vie à la fin de la démo`, "14 jours d'essai, sans carte bancaire"]}
         />
 
         <RelatedLinks items={TOUTES_FONCTIONNALITES} />

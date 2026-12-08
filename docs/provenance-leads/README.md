@@ -55,6 +55,44 @@ Suffixes d'URL des campagnes (Google Ads) :
 | --- | --- |
 | PMS (réseau de recherche) | `utm_source=google&utm_medium=cpc&utm_campaign=pms-recherche&utm_term={keyword}` |
 | PMax – PMS gratuit | `utm_source=google&utm_medium=cpc&utm_campaign=pms-pmax` (depuis le 17/11/2026 ; Google ne fournit pas de mot-clé en Performance Max) |
+| Application HACCP (réseau de recherche, à créer) | `utm_source=google&utm_medium=cpc&utm_campaign=app-recherche&utm_term={keyword}` |
+
+## Demandes de démo dans Closera (décembre 2026)
+
+Une demande de démo (`/demander-demo` ou le formulaire de `/application-pms`,
+`src/components/FormulaireDemo.tsx`) crée désormais un prospect dans Closera, comme un PMS
+généré. Le site envoie à la fonction `send-contact-notification` la page du formulaire et la
+provenance de la visite ; la fonction construit le prospect (`_shared/demo/closera_demo.ts`),
+l'envoie à Closera avec les secrets `CLOSERA_API_URL` et `CLOSERA_API_TOKEN` déjà utilisés par
+`generer-pms`, puis envoie les e-mails. L'e-mail interne dit si le prospect est parti
+(« Closera : Prospect créé » ou « Non transmis : … »).
+
+Note de la fiche :
+
+```
+[08/12/2026] Démo demandée sur lockhaccp.fr (page /application-pms)
+Provenance : Google Ads · mot-clé « application haccp » · campagne app-recherche · arrivée sur /application-pms
+Contact : Jeanne Martin
+Taille : 11 à 25 employés
+Message : …
+À la fin de la démo : code promo -15 % à vie sur l'abonnement
+Essai : 14 jours sans carte bancaire
+```
+
+Source du prospect : `demo`. Si Closera refuse cette source (réponse 400, 422 ou tableau
+`errors`), le prospect est renvoyé une fois avec la source `pms` : la note commence toujours
+par « Démo demandée ». Une panne (réseau, délai, jeton refusé) n'est pas retentée.
+
+À faire pour la mise en ligne : déployer la fonction, puis envoyer une demande de démo de
+test et vérifier la fiche dans Closera (source acceptée, note, clic publicitaire).
+
+```bash
+supabase functions deploy send-contact-notification --project-ref ndoxvlikhmmixvhuqczs --no-verify-jwt
+```
+
+La remise annoncée (−15 %) est écrite à deux endroits : `REMISE_DEMO_POURCENT` dans
+`src/lib/launch.ts` (site) et le texte de la fonction (note Closera, e-mail de confirmation).
+Un test vérifie que la note et le site annoncent le même pourcentage.
 
 ## Version 19 déployée par l'API (2026-11-17)
 
