@@ -10,7 +10,20 @@ interface PropsCta {
   titre?: string;
   texte?: string;
   capture?: { src: string; alt: string };
+  /** Action mise en avant : l'essai (par défaut) ou la demande de démo. */
+  principal?: "essai" | "demo";
+  /** Destination du bouton de démo : une ancre de la page (« #demo ») ou /demander-demo. */
+  lienDemo?: string;
+  /** Arguments affichés sous le texte. */
+  coches?: string[];
 }
+
+const COCHES = ["14 jours d'essai, sans carte bancaire", "Sans engagement", "Paramétrage offert"];
+const BOUTON_SECONDAIRE = "border-2 border-white/25 bg-white/10 text-white hover:bg-white/20";
+
+/** Lien de démo : une ancre reste sur la page, une route passe par le routeur. */
+const lienVersDemo = (vers: string, contenu: React.ReactNode) =>
+  vers.startsWith("#") ? <a href={vers}>{contenu}</a> : <Link to={vers}>{contenu}</Link>;
 
 const CAPTURE_ACCUEIL = {
   src: VIDEOS_APP.historique.cle,
@@ -21,6 +34,9 @@ const CTASection = ({
   titre = "Prêt à simplifier votre conformité HACCP ?",
   texte = "Créez votre compte et tenez vos premiers relevés dès aujourd'hui. Votre Plan de Maîtrise Sanitaire gratuit paramètre l'application pour vous.",
   capture = CAPTURE_ACCUEIL,
+  principal = "essai",
+  lienDemo = "/demander-demo",
+  coches = COCHES,
 }: PropsCta) => (
   <section id="contact" className="px-4 pb-24 pt-8 sm:px-6 lg:px-8 lg:pb-32">
     <div className="container relative mx-auto overflow-hidden rounded-[2.5rem] bg-primary px-5 py-14 text-white sm:px-12 sm:py-16 lg:px-16 lg:py-20">
@@ -39,7 +55,7 @@ const CTASection = ({
             {texte}
           </p>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/85 lg:justify-start">
-            {["14 jours d'essai, sans carte bancaire", "Sans engagement", "Paramétrage offert"].map((t) => (
+            {coches.map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-secondary" strokeWidth={3} />
                 {t}
@@ -47,15 +63,34 @@ const CTASection = ({
             ))}
           </ul>
           <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-            <Button variant="accent" size="xl" asChild className="group">
-              <a href={SIGNUP_URL}>
-                Essayer gratuitement
-                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-              </a>
-            </Button>
-            <Button size="xl" className="border-2 border-white/25 bg-white/10 text-white hover:bg-white/20" asChild>
-              <Link to="/demander-demo">Demander une démo</Link>
-            </Button>
+            {principal === "demo" ? (
+              <>
+                <Button variant="accent" size="xl" asChild className="group">
+                  {lienVersDemo(
+                    lienDemo,
+                    <>
+                      Demander ma démo gratuite
+                      <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                    </>,
+                  )}
+                </Button>
+                <Button size="xl" className={BOUTON_SECONDAIRE} asChild>
+                  <a href={SIGNUP_URL}>Essayer 14 jours gratuitement</a>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="accent" size="xl" asChild className="group">
+                  <a href={SIGNUP_URL}>
+                    Essayer gratuitement
+                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </a>
+                </Button>
+                <Button size="xl" className={BOUTON_SECONDAIRE} asChild>
+                  {lienVersDemo(lienDemo, "Demander une démo")}
+                </Button>
+              </>
+            )}
           </div>
           <div className="mt-10 flex flex-col items-center gap-3 text-sm text-white/80 sm:flex-row sm:gap-8 lg:justify-start">
             <a href="mailto:contact@lockhaccp.fr" className="flex items-center gap-2 hover:text-white">
