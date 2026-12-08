@@ -1,7 +1,111 @@
 // Prospect envoyé à Closera (compte SF FORMATION) à chaque demande de démonstration faite sur
 // lockhaccp.fr (/demander-demo, /application-pms) : mêmes champs et même provenance que pour
 // un PMS généré (`../pms/closera.ts`), avec une note qui dit ce qui sert à l'appel.
-import { attributionPourClosera, decrireProvenance, lireProvenance, type AttributionPms, type Provenance } from "../pms/closera.ts";
+//
+// La lecture de la provenance est recopiée de `../pms/closera.ts` au lieu d'être importée :
+// ce fichier-là charge tout le référentiel PMS, que la fonction de contact n'a pas à embarquer.
+// Un test (src/lib/closera-demo.test.ts) vérifie que les deux lectures donnent le même résultat.
+
+export interface Provenance {
+  canal: string;
+  page_arrivee?: string;
+  campagne?: string;
+  mot_cle?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  /** Identifiants du clic Google Ads : envoyés par le site seulement avec l'accord pour la publicité. */
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+  /** Arrivée sur la page (ISO 8601). */
+  arrivee_le?: string;
+  /** Page rechargée, rouverte ou revenue par « Précédent » : paramètres d'un clic antérieur. */
+  page_rechargee?: boolean;
+  consentement_publicite?: "granted" | "denied";
+}
+
+const CHAMPS_PROVENANCE = ["canal", "page_arrivee", "campagne", "mot_cle", "utm_source", "utm_medium"] as const;
+const IDENTIFIANTS_CLIC = ["gclid", "gbraid", "wbraid"] as const;
+// Un identifiant tronqué serait faux : écarté s'il ne respecte pas ce format.
+const IDENTIFIANT_CLIC = /^[A-Za-z0-9_-]{1,512}$/;
+
+export function lireProvenance(entree: unknown): Provenance | null {
+  if (typeof entree !== "object" || entree === null) return null;
+  const brute = (entree as Record<string, unknown>).provenance;
+  if (typeof brute !== "object" || brute === null || Array.isArray(brute)) return null;
+  const b = brute as Record<string, unknown>;
+  const p: Record<string, unknown> = {};
+  for (const c of CHAMPS_PROVENANCE) {
+    const v = b[c];
+    if (typeof v === "string" && v.trim() !== "") p[c] = v.trim().slice(0, 120);
+  }
+  if (!p.canal) return null;
+  for (const c of IDENTIFIANTS_CLIC) {
+    const v = b[c];
+    if (typeof v === "string" && IDENTIFIANT_CLIC.test(v.trim())) p[c] = v.trim();
+  }
+  if (typeof b.arrivee_le === "string" && !Number.isNaN(Date.parse(b.arrivee_le))) {
+    p.arrivee_le = new Date(b.arrivee_le).toISOString();
+  }
+  if (typeof b.page_rechargee === "boolean") p.page_rechargee = b.page_rechargee;
+  if (b.consentement_publicite === "granted" || b.consentement_publicite === "denied") {
+    p.consentement_publicite = b.consentement_publicite;
+  }
+  return p as unknown as Provenance;
+}
+
+/**
+ * Clic publicitaire transmis à Closera (champ `attribution`), rangé dans sa table
+ * `lead_attributions` et affiché sur la fiche (« Clic publicitaire »). `submissionId`
+ * (identifiant de la ligne `pms_demandes`) rend l'envoi idempotent côté Closera.
+ */
+export interface AttributionClic {
+  submission_id: string | null;
+  submitted_at: string;
+  landed_at: string | null;
+  page_reloaded: boolean | null;
+  gclid: string | null;
+  gbraid: string | null;
+  wbraid: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  utm_term: string | null;
+  landing_url: string | null;
+  consent_ad_user_data: "granted" | "denied" | null;
+  consent_ad_personalization: "granted" | "denied" | null;
+}
+
+export function attributionPourClosera(p: Provenance | null, envoyeeLe: Date, submissionId?: string): AttributionClic | null {
+  if (!p) return null;
+  const consentement = p.consentement_publicite ?? null;
+  return {
+    submission_id: submissionId ?? null,
+    submitted_at: envoyeeLe.toISOString(),
+    landed_at: p.arrivee_le ?? null,
+    page_reloaded: p.page_rechargee ?? null,
+    gclid: p.gclid ?? null,
+    gbraid: p.gbraid ?? null,
+    wbraid: p.wbraid ?? null,
+    utm_source: p.utm_source ?? null,
+    utm_medium: p.utm_medium ?? null,
+    utm_campaign: p.campagne ?? null,
+    utm_term: p.mot_cle ?? null,
+    landing_url: p.page_arrivee ? `https://lockhaccp.fr${p.page_arrivee}` : null,
+    consent_ad_user_data: consentement,
+    consent_ad_personalization: consentement,
+  };
+}
+
+/** « Google Ads · mot-clé « pms gratuit » · arrivée sur /plan-de-maitrise-sanitaire ». */
+export function decrireProvenance(p: Provenance | null): string {
+  if (!p) return "non transmise";
+  const morceaux = [p.canal];
+  if (p.mot_cle) morceaux.push(`mot-clé « ${p.mot_cle} »`);
+  if (p.campagne) morceaux.push(`campagne ${p.campagne}`);
+  if (p.page_arrivee) morceaux.push(`arrivée sur ${p.page_arrivee}`);
+  return morceaux.join(" · ");
+}
 
 /** Demande de démo telle que le site l'envoie à `send-contact-notification`. */
 export interface DemandeDemo {
@@ -23,7 +127,7 @@ export interface ProspectDemo {
   address: string;
   activity_domain: string;
   notes: string;
-  attribution?: AttributionPms | null;
+  attribution?: AttributionClic | null;
 }
 
 /** Source annoncée à Closera ; `SOURCE_REPLI` si Closera ne la connaît pas encore. */
@@ -68,8 +172,6 @@ export function lireDemandeDemo(entree: unknown): DemandeDemo | null {
   if (PAGE.test(page)) demande.page = page;
   return demande;
 }
-
-export { lireProvenance };
 
 export function construireProspectDemo(
   demande: DemandeDemo,

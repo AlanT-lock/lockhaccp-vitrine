@@ -9,6 +9,7 @@ import {
   lireDemandeDemo,
   lireProvenance,
 } from "../../supabase/functions/_shared/demo/closera_demo.ts";
+import * as pms from "../../supabase/functions/_shared/pms/closera.ts";
 import { CURRENT_PRICING, REMISE_DEMO_POURCENT, prixApresRemiseDemo } from "./launch";
 
 const CORPS = {
@@ -97,6 +98,24 @@ describe("construireProspectDemo", () => {
     const sans = construireProspectDemo(demande, DATE, null, "demande-2");
     expect(sans.attribution).toBeNull();
     expect(sans.notes).toContain("Provenance : non transmise");
+  });
+});
+
+describe("provenance : même lecture que pour un PMS généré", () => {
+  const cas = [
+    CORPS,
+    { provenance: { canal: "Recherche Google", page_arrivee: "/application-pms", arrivee_le: "2026-12-08T09:00:00+01:00", page_rechargee: true, consentement_publicite: "denied" } },
+    { provenance: { canal: "  ", gclid: "x" } },
+    { provenance: { canal: "Google Ads", gclid: "invalide avec espaces", inconnu: "ignoré" } },
+    { provenance: "texte" },
+    {},
+  ];
+  it.each(cas.map((c, i) => [i, c] as const))("cas %i", (_i, corps) => {
+    const ici = lireProvenance(corps);
+    const la = pms.lireProvenance(corps);
+    expect(ici).toEqual(la);
+    expect(construireProspectDemo(lireDemandeDemo(CORPS)!, DATE, ici, "id").attribution).toEqual(pms.attributionPourClosera(la, DATE, "id"));
+    expect(construireProspectDemo(lireDemandeDemo(CORPS)!, DATE, ici, "id").notes).toContain(`Provenance : ${pms.decrireProvenance(la)}`);
   });
 });
 
