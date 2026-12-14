@@ -14,7 +14,7 @@ describe("étapes du questionnaire", () => {
 
   it("une boulangerie n'a pas la question sur la viande bovine", () => {
     const ids = questionsDeLEtape(3, reponsesInitiales("boulangerie_patisserie")).map((q) => q.id);
-    expect(ids).not.toContain("prep.viande_bovine");
+    expect(ids).not.toContain("prep.autres_viandes_crues");
     expect(ids).toContain("prep.cuisson_avance");
   });
 
@@ -62,7 +62,7 @@ describe("contrôle par étape", () => {
 
   it("étape 3 : une question oui/non sans réponse bloque", () => {
     const r = reponsesInitiales("restauration_commerciale");
-    expect(Object.keys(erreursEtape(3, r))).toContain("prep.viande_bovine");
+    expect(Object.keys(erreursEtape(3, r))).toContain("prep.autres_viandes_crues");
   });
 
   it("étape 4 : consigne manquante et plus de 20 équipements refusés, comme sur le serveur (revue finale I7)", () => {
@@ -90,13 +90,13 @@ describe("avant l'envoi (revue finale I7)", () => {
   it("erreurs du serveur rangées sous leur question, on revient à la plus en amont", () => {
     const r = repartirErreursServeur([
       "coordonnees.email : adresse e-mail invalide",
-      "prep.viande_bovine : réponse manquante",
+      "prep.autres_viandes_crues : réponse manquante",
       "Métier inconnu",
     ]);
     expect(r.etape).toBe(3);
     expect(r.erreurs).toEqual({
       "coordonnees.email": "adresse e-mail invalide",
-      "prep.viande_bovine": "réponse manquante",
+      "prep.autres_viandes_crues": "réponse manquante",
     });
     expect(repartirErreursServeur(["Demande illisible"]).etape).toBeNull();
   });

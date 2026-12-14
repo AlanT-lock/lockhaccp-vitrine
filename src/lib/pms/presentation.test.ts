@@ -5,7 +5,9 @@ describe("contenu de la page PMS", () => {
   it("les onglets annoncent le même nombre de documents que l'arborescence", () => {
     const parOnglet = Object.fromEntries(INTERCALAIRES.map((i) => [i.id, i.documents]));
     expect(parOnglet.tracabilite).toBe(ARBORESCENCE.find((d) => d.dossier === "Traçabilité")!.fichiers.length);
-    expect(parOnglet.affichage).toBe(ARBORESCENCE.find((d) => d.dossier === "Affichage obligatoire")!.fichiers.length);
+    expect(parOnglet.procedures).toBe(ARBORESCENCE.find((d) => d.dossier === "Procédures")!.fichiers.length);
+    expect(parOnglet.hygiene).toBe(ARBORESCENCE.find((d) => d.dossier === "Hygiène du personnel")!.fichiers.length);
+    expect(INTERCALAIRES.map((i) => i.id)).not.toContain("affichage");
     expect(INTERCALAIRES.reduce((n, i) => n + i.documents, 0)).toBe(NB_DOCUMENTS_EXEMPLE);
   });
   it("chaque aperçu a un texte alternatif", () => {

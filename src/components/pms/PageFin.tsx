@@ -53,7 +53,7 @@ export function PageFin({ lien, email, reponses, resume }: ResultatPms) {
     resume.ccp > 0 ? `Votre tableau HACCP (${resume.ccp} lignes)` : "Votre tableau HACCP",
     "Votre plan de nettoyage",
     `Le dossier « Traçabilité » : ${resume.registres > 1 ? `${resume.registres} fiches` : "les fiches"} à imprimer chaque mois`,
-    `Le dossier « Affichage obligatoire » : ${resume.affiches > 1 ? `${resume.affiches} affiches` : "les affiches"} à imprimer et à afficher`,
+    "Le classeur complet en un seul PDF, avec sommaire et page de garde",
   ];
 
   return (

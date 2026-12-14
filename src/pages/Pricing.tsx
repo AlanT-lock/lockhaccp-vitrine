@@ -444,7 +444,7 @@ const Pricing = () => {
                 </span>
                 <span className="text-sm text-foreground">
                   <strong>Nouveau :</strong> générez gratuitement le Plan de Maîtrise Sanitaire de votre établissement :
-                  affichages obligatoires, tableau HACCP et registres.{" "}
+                  tableau HACCP, procédures et registres.{" "}
                   <span className="font-semibold text-primary underline underline-offset-4">Créer mon PMS gratuit</span>
                 </span>
               </Link>
