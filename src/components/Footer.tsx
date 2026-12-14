@@ -4,6 +4,7 @@ import { useMaintenant } from "@/hooks/useMaintenant";
 import logoWhite from "@/assets/logo-white.webp";
 import { TOUTES_FONCTIONNALITES } from "@/lib/fonctionnalites-liens";
 import { SIGNUP_URL } from "@/lib/links";
+import { PAGES_GENERATEURS } from "@/lib/generateurs/pages";
 
 // Pied de page de tout le site. Les liens (maillage interne) sont inchangés : chaque page
 // fonctionnalité, l'application, les tarifs, le PMS, le blog et les pages légales.
@@ -13,8 +14,11 @@ const LIENS = {
     { label: "Application HACCP et PMS", href: "/application-pms" },
     { label: "Tarifs", href: "/tarifs" },
     { label: "Capteurs connectés", href: "/capteurs-connectes" },
-    { label: "Plan de Maîtrise Sanitaire gratuit", href: "/plan-de-maitrise-sanitaire" },
     { label: "Plusieurs établissements", href: "/contact-entreprise" },
+  ],
+  outils: [
+    { label: "Tous les outils gratuits", href: "/outils-gratuits" },
+    ...PAGES_GENERATEURS.map((p) => ({ label: `${p.titre} gratuit`, href: p.chemin })),
   ],
   entreprise: [
     { label: "Demander une démo", href: "/demander-demo" },
@@ -74,10 +78,11 @@ const Footer = () => {
         </div>
 
         {/* Liens */}
-        <div className="grid grid-cols-2 gap-10 py-14 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-10 py-14 md:grid-cols-3 lg:grid-cols-5">
           {/* Fonctionnalités : un lien vers chaque page, sur toutes les pages du site. */}
           <Colonne titre="Fonctionnalités" liens={TOUTES_FONCTIONNALITES.map((f) => ({ label: f.label, href: f.to }))} />
           <Colonne titre="L'application" liens={LIENS.application} />
+          <Colonne titre="Outils gratuits" liens={LIENS.outils} />
           <Colonne titre="Entreprise" liens={LIENS.entreprise} />
           <Colonne titre="Légal" liens={LIENS.legal} />
         </div>

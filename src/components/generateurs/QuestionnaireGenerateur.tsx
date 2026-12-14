@@ -10,6 +10,7 @@ import { identify, trackEvent } from "@/lib/analytics";
 import { signalerConversion } from "@/lib/conversions";
 import { ErreurGenerateur, generer, obtenirApercu, type Resume } from "@/lib/generateurs/api";
 import { enregistrerProfil, lireProfil } from "@/lib/generateurs/profil";
+import { marquerGenere } from "@/lib/generateurs/suivi";
 import {
   type DefinitionGenerateur, derniereEtape, effacerBrouillon, erreursEtape, lireBrouillon, nettoyerReponses,
   premiereEtapeEnErreur, questionsDeLEtape, repartirErreursServeur, reponsesInitiales, sauverBrouillon,
@@ -126,6 +127,7 @@ export function QuestionnaireGenerateur({ g, recapitulatif, libelleBouton, libel
       if (email) identify(email);
       signalerConversion(`conversion_${g.id}_genere`);
       enregistrerProfil(reponses);
+      marquerGenere(g.id);
       effacerBrouillon(g);
       setTermine(true);
       onGenere?.({ lien: r.lien, email, resume: r.resume });
