@@ -331,6 +331,48 @@ export const AFFICHAGES_PUBLICS: AffichagePublic[] = [
     "lien": "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006072050/LEGISCTA000033510137"
   },
   {
+    "id": "affiche.harcelement",
+    "titre": "Harcèlement moral et sexuel",
+    "public": "personnel",
+    "obligatoire": true,
+    "metiers": "tous",
+    "condition": {
+      "question": "personnel.effectif",
+      "superieurA": 0
+    },
+    "ouAfficher": "Information « par tout moyen » dans les lieux de travail et à la porte des locaux où se fait l'embauche. À partir de 11 salariés, ajouter le référent harcèlement désigné par le CSE.",
+    "reference": "Code du travail, art. L1152-4, L1153-5 et D1151-1 ; Code pénal, art. 222-33 et 222-33-2",
+    "lien": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038025995"
+  },
+  {
+    "id": "affiche.discriminations",
+    "titre": "Lutte contre les discriminations",
+    "public": "personnel",
+    "obligatoire": true,
+    "metiers": "tous",
+    "condition": {
+      "question": "personnel.effectif",
+      "superieurA": 0
+    },
+    "ouAfficher": "Information « par tout moyen » dans les lieux de travail et à la porte des locaux où se fait l'embauche.",
+    "reference": "Code du travail, art. L1142-6 ; Code pénal, art. 225-1 à 225-4",
+    "lien": "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070719/LEGISCTA000006165298"
+  },
+  {
+    "id": "affiche.egalite_remuneration",
+    "titre": "Égalité de rémunération entre les femmes et les hommes",
+    "public": "personnel",
+    "obligatoire": true,
+    "metiers": "tous",
+    "condition": {
+      "question": "personnel.effectif",
+      "superieurA": 0
+    },
+    "ouAfficher": "Information « par tout moyen » des salariés et des candidats à l'embauche.",
+    "reference": "Code du travail, art. L3221-1 à L3221-7 et R3221-2",
+    "lien": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033292519/"
+  },
+  {
     "id": "affiche.interdiction_vapoter",
     "titre": "Interdiction de vapoter",
     "public": "personnel",
