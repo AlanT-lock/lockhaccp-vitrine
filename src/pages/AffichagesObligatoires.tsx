@@ -15,7 +15,7 @@ const FAQ_AFFICHAGES = [
   {
     question: "Quels affichages sont obligatoires dans un restaurant ?",
     answer:
-      "Côté clients : les prix (carte et boissons), l'information sur les allergènes, l'origine des viandes bovines servies, l'interdiction de fumer et, si vous servez de l'alcool, la protection des mineurs. Côté salariés, dès le premier : les coordonnées de l'inspection du travail et du médecin du travail, les horaires collectifs, l'égalité de rémunération, le harcèlement, entre autres. La liste exacte dépend de votre activité : le questionnaire ne garde que ce qui vous concerne.",
+      "Côté clients : l'information sur les allergènes, l'origine des viandes bovines servies, l'interdiction de fumer et, si vous servez de l'alcool, la protection des mineurs. Côté salariés, dès le premier : les coordonnées de l'inspection du travail et du médecin du travail, les horaires collectifs, l'égalité de rémunération, le harcèlement, entre autres. La liste exacte dépend de votre activité : le questionnaire ne garde que ce qui vous concerne.",
   },
   {
     question: "Le tableau des allergènes doit-il être affiché ?",
@@ -70,7 +70,7 @@ const AffichagesObligatoires = () => {
       seo={
         <Seo
           title="Affichages obligatoires restaurant : pack gratuit"
-          description="Les affichages obligatoires de votre restaurant, déjà remplis : allergènes, prix, origine des viandes, affiches salariés et kit d'ouverture. Gratuit."
+          description="Les affichages obligatoires de votre restaurant, déjà remplis : allergènes, origine des viandes, mineurs, affiches salariés et kit d'ouverture. Gratuit."
           path="/affichages-obligatoires-restaurant"
           jsonLd={faqJsonLd(FAQ_AFFICHAGES)}
         />

@@ -55,15 +55,6 @@ export const CONVENTIONS: { valeur: string; libelle: string }[] = [
   { valeur: "autre", libelle: "Une autre convention" },
 ];
 
-export const LICENCES: { valeur: string; libelle: string }[] = [
-  { valeur: "petite_restaurant", libelle: "Petite licence restaurant (boissons des groupes 1 et 3 avec les repas)" },
-  { valeur: "restaurant", libelle: "Licence restaurant (toutes boissons avec les repas)" },
-  { valeur: "licence_3", libelle: "Licence de 3e catégorie (licence III)" },
-  { valeur: "licence_4", libelle: "Licence de 4e catégorie (licence IV)" },
-  { valeur: "petite_emporter", libelle: "Petite licence à emporter" },
-  { valeur: "emporter", libelle: "Licence à emporter" },
-];
-
 const VIANDES = [
   { valeur: "boeuf", libelle: "Bœuf ou veau" },
   { valeur: "porc", libelle: "Porc" },
@@ -129,17 +120,6 @@ export const QUESTIONS_AFFICHAGES: Question[] = [
     metiers: ALCOOL_POSSIBLE,
     condition: { question: "activite.alcool", egal: true },
     obligatoire: true,
-  },
-  {
-    id: "activite.licence",
-    etape: 2,
-    texte: "Quelle licence avez-vous ?",
-    aide: "Elle figure sur le récépissé de déclaration remis par la mairie.",
-    type: "choix_unique",
-    options: LICENCES,
-    metiers: ALCOOL_POSSIBLE,
-    condition: { question: "activite.alcool", egal: true },
-    obligatoire: false,
   },
 
   // ─── Étape 3 : votre carte ──────────────────────────────────────────────
