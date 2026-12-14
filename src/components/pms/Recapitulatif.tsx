@@ -24,8 +24,8 @@ export function Recapitulatif(props: { reponses: Reponses; allerA: (etape: numbe
         {resume ? (
           <p className="text-foreground">
             Votre dossier PMS contiendra un <strong>tableau HACCP de {resume.ccp} lignes</strong>, votre{" "}
-            <strong>plan de nettoyage</strong>, <strong>{resume.registres} fiches de traçabilité</strong> et{" "}
-            <strong>{resume.affiches} affiches</strong>, tous adaptés à vos réponses.
+            <strong>plan de nettoyage</strong>, <strong>{resume.registres} fiches de traçabilité</strong>
+            {resume.affiches > 0 && <> et la fiche <strong>« Lavage des mains »</strong></>}, tous adaptés à vos réponses.
           </p>
         ) : erreur ? (
           <p className="text-muted-foreground">{erreur} Vous pouvez tout de même continuer.</p>

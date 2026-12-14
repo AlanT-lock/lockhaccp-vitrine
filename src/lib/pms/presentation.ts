@@ -7,7 +7,9 @@ import planNettoyage from "@/assets/pms/plan-nettoyage.webp";
 import releveTemperature from "@/assets/pms/releve-temperature.webp";
 import huileFriture from "@/assets/pms/huile-friture.webp";
 import reception from "@/assets/pms/reception.webp";
-import allergenes from "@/assets/pms/allergenes.webp";
+import couverture from "@/assets/pms/couverture.webp";
+import procedureRetrait from "@/assets/pms/procedure-retrait.webp";
+import nonConformites from "@/assets/pms/non-conformites.webp";
 import lavageMains from "@/assets/pms/lavage-mains.webp";
 // Versions réduites (400 px portrait, 600 px paysage) servies aux petits écrans via srcset.
 // Si un aperçu change, régénérer aussi sa version « -petit ».
@@ -16,7 +18,9 @@ import planNettoyagePetit from "@/assets/pms/plan-nettoyage-petit.webp";
 import releveTemperaturePetit from "@/assets/pms/releve-temperature-petit.webp";
 import huileFriturePetit from "@/assets/pms/huile-friture-petit.webp";
 import receptionPetit from "@/assets/pms/reception-petit.webp";
-import allergenesPetit from "@/assets/pms/allergenes-petit.webp";
+import couverturePetit from "@/assets/pms/couverture-petit.webp";
+import procedureRetraitPetit from "@/assets/pms/procedure-retrait-petit.webp";
+import nonConformitesPetit from "@/assets/pms/non-conformites-petit.webp";
 import lavageMainsPetit from "@/assets/pms/lavage-mains-petit.webp";
 
 export interface PageApercu {
@@ -47,6 +51,15 @@ const paysage = (src: string, srcPetit: string, alt: string): PageApercu =>
 
 export const INTERCALAIRES: Intercalaire[] = [
   {
+    id: "presentation",
+    documents: 2,
+    onglet: "Présentation",
+    titre: "Le classeur complet",
+    texte:
+      "Une page de garde, un sommaire et la présentation de votre établissement, puis tout le dossier réuni dans un seul PDF à imprimer.",
+    pages: [portrait(couverture, couverturePetit, "Page de garde du Plan de Maîtrise Sanitaire d'un restaurant, avec le responsable de l'hygiène")],
+  },
+  {
     id: "dangers",
     documents: 1,
     onglet: "Analyse des dangers",
@@ -65,35 +78,55 @@ export const INTERCALAIRES: Intercalaire[] = [
     pages: [portrait(planNettoyage, planNettoyagePetit, "Plan de nettoyage et de désinfection par zone : surfaces, fréquences et types de produits")],
   },
   {
+    id: "procedures",
+    documents: 5,
+    onglet: "Procédures",
+    titre: "Les procédures écrites",
+    texte:
+      "Traçabilité, retrait et rappel de produits, suspicion d'intoxication alimentaire, lutte contre les nuisibles, eau : qui fait quoi, et qui prévenir.",
+    pages: [portrait(procedureRetrait, procedureRetraitPetit, "Procédure de retrait et de rappel de produits, avec les contacts à prévenir")],
+  },
+  {
     id: "tracabilite",
-    documents: 9,
+    documents: 18,
     onglet: "Traçabilité",
     titre: "Les fiches d'enregistrement",
     texte:
-      "Une fiche d'une page par équipement froid, par friteuse et par zone de nettoyage, plus la réception des marchandises et le refroidissement.",
+      "Une fiche d'une page par équipement froid, par friteuse et par zone de nettoyage, plus la réception, le refroidissement, la cuisson, les non-conformités, les fournisseurs et la formation.",
     pages: [
       portrait(releveTemperature, releveTemperaturePetit, "Relevé mensuel de température d'une chambre froide, avec consigne et actions correctives"),
+      portrait(nonConformites, nonConformitesPetit, "Fiche des non-conformités : écart constaté, action corrective et vérification"),
       portrait(huileFriture, huileFriturePetit, "Fiche de traçabilité des huiles de friture"),
       portrait(reception, receptionPetit, "Registre de réception des marchandises"),
     ],
   },
   {
-    id: "affichage",
-    documents: 7,
-    onglet: "Affichage",
-    titre: "Les affichages obligatoires",
+    id: "hygiene",
+    documents: 1,
+    onglet: "Hygiène",
+    titre: "L'hygiène du personnel",
     texte:
-      "Tableau des allergènes, lavage des mains, origine des viandes, protection des mineurs : ce qui doit être affiché selon votre activité.",
-    pages: [
-      paysage(allergenes, allergenesPetit, "Tableau des 14 allergènes à compléter pour chaque plat"),
-      portrait(lavageMains, lavageMainsPetit, "Affiche du lavage des mains en 9 étapes"),
-    ],
+      "La fiche du lavage des mains en 9 étapes, à placer au-dessus de chaque lave-mains. Les affichages obligatoires ont leur propre générateur gratuit.",
+    pages: [portrait(lavageMains, lavageMainsPetit, "Fiche du lavage des mains en 9 étapes")],
   },
 ];
 
 /** Arborescence réelle du dossier d'exemple (restaurant, 2 services, 4 équipements froids). */
 export const ARBORESCENCE: { dossier: string; fichiers: string[] }[] = [
-  { dossier: "", fichiers: ["Tableau CCP.pdf", "Plan de nettoyage et de désinfection.pdf"] },
+  {
+    dossier: "",
+    fichiers: ["PMS complet à imprimer.pdf", "Sommaire et présentation.pdf", "Tableau CCP.pdf", "Plan de nettoyage et de désinfection.pdf"],
+  },
+  {
+    dossier: "Procédures",
+    fichiers: [
+      "Procédure de traçabilité.pdf",
+      "Retrait et rappel de produits.pdf",
+      "Suspicion d'intoxication alimentaire (TIAC).pdf",
+      "Plan de lutte contre les nuisibles.pdf",
+      "Eau utilisée.pdf",
+    ],
+  },
   {
     dossier: "Traçabilité",
     fichiers: [
@@ -106,20 +139,18 @@ export const ARBORESCENCE: { dossier: string; fichiers: string[] }[] = [
       "Nettoyage - Stockage.pdf",
       "Huile de friture - Friteuse frites.pdf",
       "Refroidissement.pdf",
+      "Non-conformités.pdf",
+      "Suivi des nuisibles.pdf",
+      "Cuisson à cœur.pdf",
+      "Remise en température et maintien au chaud.pdf",
+      "Décongélation.pdf",
+      "Étiquetage des préparations.pdf",
+      "Formation du personnel.pdf",
+      "Liste des fournisseurs.pdf",
+      "Vérification des thermomètres.pdf",
     ],
   },
-  {
-    dossier: "Affichage obligatoire",
-    fichiers: [
-      "Tableau des allergènes.pdf",
-      "Origine de nos viandes.pdf",
-      "Protection des mineurs et répression de l'ivresse publique.pdf",
-      "Lavage des mains.pdf",
-      "Inspection du travail.pdf",
-      "Service de santé au travail.pdf",
-      "Convention collective applicable.pdf",
-    ],
-  },
+  { dossier: "Hygiène du personnel", fichiers: ["Lavage des mains.pdf"] },
 ];
 
 export const NB_DOCUMENTS_EXEMPLE = ARBORESCENCE.reduce((n, d) => n + d.fichiers.length, 0);

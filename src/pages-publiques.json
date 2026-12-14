@@ -2,6 +2,8 @@
   {"path": "/", "fil": "Accueil", "sitemap": {"changefreq": "weekly", "priority": 1.0}, "llms": true},
   {"path": "/tarifs", "fil": "Tarifs", "sitemap": {"changefreq": "monthly", "priority": 0.9}, "llms": true},
   {"path": "/plan-de-maitrise-sanitaire", "fil": "Plan de Maîtrise Sanitaire", "sitemap": {"changefreq": "monthly", "priority": 0.9}, "llms": true},
+  {"path": "/affichages-obligatoires-restaurant", "fil": "Affichages obligatoires", "sitemap": {"changefreq": "monthly", "priority": 0.9}, "llms": true, "lastmod": "2026-12-14"},
+  {"path": "/duerp-restaurant", "fil": "DUERP", "sitemap": {"changefreq": "monthly", "priority": 0.9}, "llms": true, "lastmod": "2026-12-14"},
   {"path": "/application-pms", "fil": "Application HACCP", "sitemap": {"changefreq": "monthly", "priority": 0.9}, "llms": true},
   {"path": "/demander-demo", "fil": "Demander une démo", "sitemap": {"changefreq": "monthly", "priority": 0.9}, "llms": true},
   {"path": "/contact", "fil": "Contact", "sitemap": {"changefreq": "monthly", "priority": 0.6}, "llms": true},

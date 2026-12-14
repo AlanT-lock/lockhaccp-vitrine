@@ -50,12 +50,12 @@ const ETAPES = [
   },
   {
     titre: "Recevez votre dossier",
-    texte: "Les PDF arrivent par e-mail, rangés comme un classeur : CCP, nettoyage, traçabilité, affichage.",
+    texte: "Les PDF arrivent par e-mail, rangés comme un classeur : CCP, nettoyage, procédures, traçabilité, avec un PDF unique à imprimer.",
   },
   {
     titre: "Imprimez et remplissez",
     texte:
-      "Les fiches se remplissent chaque jour, à la main ou dans l'application. Les affiches vont au mur.",
+      "Les fiches se remplissent chaque jour, à la main ou dans l'application. Le classeur reste prêt pour le contrôle.",
   },
 ];
 
@@ -146,7 +146,7 @@ const PlanMaitriseSanitaire = () => {
   <div className={`min-h-screen ${enCours && !resultat ? "bg-background" : ""}`}>
     <Seo
       title="Plan de Maîtrise Sanitaire (PMS) gratuit"
-      description="Créez gratuitement votre Plan de Maîtrise Sanitaire : tableau des CCP, plan de nettoyage, traçabilité et affichages obligatoires. Dossier PDF en 10 minutes."
+      description="Créez gratuitement votre Plan de Maîtrise Sanitaire : tableau des CCP, plan de nettoyage, procédures et fiches de traçabilité. Dossier PDF en 10 minutes."
       path="/plan-de-maitrise-sanitaire"
       jsonLd={faqJsonLd(FAQ_PMS)}
     />
@@ -176,8 +176,8 @@ const PlanMaitriseSanitaire = () => {
               </h1>
               <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted-foreground">
                 Répondez à quelques questions sur votre métier et vos équipements. Vous recevez par e-mail le
-                tableau des CCP, le plan de nettoyage, les fiches de traçabilité et les affichages obligatoires,
-                prêts à imprimer.
+                tableau des CCP, le plan de nettoyage, les procédures et les fiches de traçabilité, réunis dans un
+                classeur prêt à imprimer.
               </p>
               {/* Sur mobile, le questionnaire est plus bas : un bouton y mène directement. */}
               <div className="mt-7 lg:hidden">
@@ -301,7 +301,7 @@ const PlanMaitriseSanitaire = () => {
             <p className="mt-6 leading-relaxed text-muted-foreground">
               Voici le dossier reçu par un restaurant de deux services. Le vôtre suit vos réponses : une fiche de
               relevé par équipement froid, une fiche par friteuse, une fiche de nettoyage par zone, et seulement
-              les affichages qui concernent votre activité.
+              les procédures et les fiches qui concernent votre activité.
             </p>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Pas de pages de théorie à lire : uniquement ce qui sert au quotidien et ce que l'on vous demandera

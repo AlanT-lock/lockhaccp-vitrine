@@ -99,7 +99,9 @@ export function composerPms(ref: Referentiel, r: Reponses, mode: Mode): PmsCompo
       : [...g.colonnes.avant, ...froids.map((e) => e.nom), ...g.colonnes.apres],
   }));
 
-  return { affiches, ccp, registres };
+  const documents = ref.documents.filter(garder);
+
+  return { affiches, ccp, registres, documents };
 }
 
 const TEXTE_OPERATEUR = {

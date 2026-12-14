@@ -8,6 +8,8 @@ export const COMPOSANTS: Record<string, ComponentType> = {
   "/": Index,
   "/tarifs": lazy(() => import("./pages/Pricing")),
   "/plan-de-maitrise-sanitaire": lazy(() => import("./pages/PlanMaitriseSanitaire")),
+  "/affichages-obligatoires-restaurant": lazy(() => import("./pages/AffichagesObligatoires")),
+  "/duerp-restaurant": lazy(() => import("./pages/DuerpRestaurant")),
   "/application-pms": lazy(() => import("./pages/ApplicationPms")),
   "/demander-demo": lazy(() => import("./pages/ContactDemo")),
   "/contact": lazy(() => import("./pages/ContactInfo")),
