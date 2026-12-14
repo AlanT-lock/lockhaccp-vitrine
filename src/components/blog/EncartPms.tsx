@@ -23,7 +23,7 @@ const EncartPms = () => (
         Votre PMS prêt à imprimer, adapté à votre établissement
       </p>
       <p className="mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">
-        Tableau des CCP, plan de nettoyage, fiches de traçabilité et affichages. Gratuit, en 10 minutes.
+        Tableau des CCP, plan de nettoyage, procédures et fiches de traçabilité. Gratuit, en 10 minutes.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         <Button asChild variant="hero" size="lg" className="h-auto min-h-12 w-full whitespace-normal py-3 text-center sm:w-auto">

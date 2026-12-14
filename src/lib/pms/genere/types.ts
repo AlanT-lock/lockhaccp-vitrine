@@ -55,14 +55,18 @@ export type TypeQuestion =
   | "liste_equipements_froids"
   | "liste_friteuses"
   | "liste_zones"
-  | "liste_produits_entretien";
+  | "liste_produits_entretien"
+  /** Plats de la carte et leurs allergènes (générateur d'affichages). */
+  | "liste_plats";
 
 export interface Question {
   id: string;
-  /** Étape du questionnaire (1 à 8, voir la spec §6). */
-  etape: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  /** Étape du questionnaire (numérotée à partir de 1 ; l'étape 1 est le choix du métier). */
+  etape: number;
   texte: string;
   aide?: string;
+  /** Exemple affiché dans un champ de texte vide. */
+  exemple?: string;
   type: TypeQuestion;
   options?: { valeur: string; libelle: string }[];
   metiers: MetierId[] | "tous";
@@ -91,6 +95,8 @@ export interface Affiche extends ElementBase {
   contenu: string;
   /** Consigne destinée à l'exploitant (où l'afficher, quoi compléter). Jamais imprimée sur l'affiche. */
   noteExploitant?: string;
+  /** Point à vérifier lors de la relecture d'Alan. Jamais montré à l'exploitant. */
+  aVerifier?: string;
   /** Lien vers le modèle officiel à reproduire tel quel, quand un texte en impose un. */
   modeleOfficielUrl?: string;
 }
@@ -115,7 +121,19 @@ export interface Registre extends ElementBase {
   colonnes: string[] | { parEquipementFroid: true; avant: string[]; apres: string[] };
 }
 
-export type Element = Affiche | LigneCCP | Registre;
+/**
+ * Document du dossier PMS (lot 2) : procédure rédigée, fiche de relevé ou
+ * classeur (page de garde, sommaire, présentation et PDF unique). La mise en
+ * page de chacun est dans pdf/procedures.ts, pdf/fiches.ts et pdf/classeur.ts.
+ */
+export interface DocumentPms extends ElementBase {
+  type: "document";
+  forme: "classeur" | "procedure" | "fiche";
+  /** Point à vérifier lors de la relecture d'Alan. Jamais imprimé. */
+  aVerifier?: string;
+}
+
+export type Element = Affiche | LigneCCP | Registre | DocumentPms;
 
 /** Consigne par défaut d'un type d'équipement froid, proposée dans le questionnaire. */
 export interface TypeEquipementFroid {
@@ -134,6 +152,7 @@ export interface Referentiel {
   affiches: Affiche[];
   ccp: LigneCCP[];
   registres: Registre[];
+  documents: DocumentPms[];
   typesEquipementsFroids: TypeEquipementFroid[];
 }
 
@@ -143,4 +162,5 @@ export interface PmsCompose {
   affiches: (Affiche & { contenuRendu: string })[];
   ccp: (LigneCCP & { rendu: { libelle: string; seuil: string; surveillance: string; correctives: string } })[];
   registres: (Registre & { colonnesRendues: string[]; consigneRendue: string })[];
+  documents: DocumentPms[];
 }

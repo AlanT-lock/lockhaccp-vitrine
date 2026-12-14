@@ -16,9 +16,9 @@ export const ETAPES = [
   { titre: "Ce que vous préparez", sousTitre: "Pour n'inclure que les dangers qui vous concernent." },
   { titre: "Vos équipements", sousTitre: "Chaque équipement froid aura sa ligne dans votre tableau HACCP." },
   { titre: "Votre nettoyage", sousTitre: "Zone par zone, les surfaces à nettoyer et leur fréquence." },
-  { titre: "Votre personnel", sousTitre: "Pour les affichages et le registre de formation." },
+  { titre: "Votre organisation", sousTitre: "Personnel, responsable de l'hygiène, nuisibles et eau." },
   { titre: "Récapitulatif", sousTitre: "Vérifiez ce que contiendra votre PMS." },
-  { titre: "Vos coordonnées", sousTitre: "Ces informations apparaîtront sur vos affiches et vos registres." },
+  { titre: "Vos coordonnées", sousTitre: "Ces informations apparaîtront sur la page de garde et vos fiches." },
 ] as const;
 
 const CLE_BROUILLON = "lockhaccp-pms-brouillon";
@@ -99,7 +99,7 @@ function erreurListe(q: Question, liste: ElementListe[]): string | null {
   return null;
 }
 
-function erreurQuestion(q: Question, v: unknown): string | null {
+export function erreurQuestion(q: Question, v: unknown): string | null {
   const vide = v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
   if (vide) {
     if (!q.obligatoire) return null;
@@ -236,7 +236,7 @@ export function repartirErreursServeur(erreurs: string[]): { etape: number | nul
 }
 
 /** Versions dont les brouillons restent utilisables (même format de réponses). */
-const VERSIONS_REPRISES = ["2026.1", "2026.2"];
+const VERSIONS_REPRISES = ["2026.1", "2026.2", "2026.3"];
 
 export function sauverBrouillon(reponses: Reponses, etape: number): void {
   try {

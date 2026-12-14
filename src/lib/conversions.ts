@@ -8,6 +8,10 @@
 export type Conversion =
   | "conversion_pms_commence" // 1re étape du questionnaire PMS (choix du métier)
   | "conversion_pms_genere" // dossier PMS créé avec succès
+  | "conversion_affichages_commence" // 1re étape du générateur d'affichages (choix du métier)
+  | "conversion_affichages_genere" // pack d'affichages créé avec succès
+  | "conversion_duerp_commence" // 1re étape du générateur de DUERP (choix du métier)
+  | "conversion_duerp_genere" // DUERP créé avec succès
   | "conversion_demo" // formulaire « Demander une démo » envoyé
   | "conversion_contact" // formulaire de contact envoyé (détail : formulaire = info | entreprise)
   | "conversion_inscription" // clic vers l'inscription sur app.lockhaccp.fr
@@ -16,7 +20,14 @@ export type Conversion =
   | "conversion_email"; // clic sur une adresse e-mail
 
 // Conversions comptées une seule fois par chargement de page (le visiteur peut revenir en arrière).
-const UNE_FOIS_PAR_PAGE = new Set<Conversion>(["conversion_pms_commence", "conversion_pms_genere"]);
+const UNE_FOIS_PAR_PAGE = new Set<Conversion>([
+  "conversion_pms_commence",
+  "conversion_pms_genere",
+  "conversion_affichages_commence",
+  "conversion_affichages_genere",
+  "conversion_duerp_commence",
+  "conversion_duerp_genere",
+]);
 const dejaEnvoyees = new Set<Conversion>();
 
 type FenetreDataLayer = { dataLayer?: unknown[] };

@@ -3,6 +3,7 @@ import type { ElementListe, Question, ValeurReponse } from "@/lib/pms/genere/typ
 import { valeurSaisie } from "@/lib/pms/questionnaire";
 import { BoutonChoix, champTexte } from "./Choix";
 import { ListeEquipements, ListeNoms } from "./ListeEquipements";
+import { ListePlats } from "@/components/generateurs/ListePlats";
 
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
@@ -35,7 +36,7 @@ export function ChampQuestion(props: {
       break;
     case "texte":
       champ = (
-        <input className={champTexte} maxLength={200} value={typeof v === "string" ? v : ""}
+        <input className={champTexte} maxLength={200} value={typeof v === "string" ? v : ""} placeholder={q.exemple}
           type={q.id === "coordonnees.email" ? "email" : q.id === "coordonnees.telephone" ? "tel" : "text"}
           autoComplete={q.id === "coordonnees.email" ? "email" : q.id === "coordonnees.telephone" ? "tel" : q.id === "coordonnees.code_postal" ? "postal-code" : q.id === "coordonnees.nom" ? "organization" : undefined}
           onChange={(e) => onChange(valeurSaisie(q, e.target.value))} />
@@ -55,6 +56,9 @@ export function ChampQuestion(props: {
       break;
     case "liste_friteuses":
       champ = <ListeNoms valeur={v as ElementListe[]} onChange={onChange} exemple="Friteuse frites" libelleAjout="Ajouter une friteuse" />;
+      break;
+    case "liste_plats":
+      champ = <ListePlats valeur={v as ElementListe[]} onChange={onChange} />;
       break;
     // Les zones du nettoyage ont leurs propres écrans (ChoixZones, SurfacesZone).
   }

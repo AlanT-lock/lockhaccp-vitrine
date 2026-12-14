@@ -46,7 +46,13 @@ const AuteurAlan = () => {
             <ul className="mt-6 space-y-5 text-lg leading-relaxed text-foreground/85">
               <li>
                 <Link to="/plan-de-maitrise-sanitaire" className="font-semibold text-primary hover:underline">Le Plan de Maîtrise Sanitaire gratuit</Link>
-                {" "}: le contenu des dossiers générés pour neuf métiers de l'alimentation, du restaurant à la poissonnerie. Tableau des points critiques, plan de nettoyage, fiches de relevé et affichages obligatoires.
+                {" "}: le contenu des dossiers générés pour neuf métiers de l'alimentation, du restaurant à la poissonnerie. Tableau des points critiques, plan de nettoyage, procédures et fiches de relevé.
+              </li>
+              <li>
+                <Link to="/affichages-obligatoires-restaurant" className="font-semibold text-primary hover:underline">Les affichages obligatoires</Link>
+                {" "}et{" "}
+                <Link to="/duerp-restaurant" className="font-semibold text-primary hover:underline">le document unique (DUERP)</Link>
+                {" "}: les générateurs gratuits des affiches pour les clients et les salariés, et de l'évaluation des risques professionnels.
               </li>
               <li>
                 <Link to="/" className="font-semibold text-primary hover:underline">L'application LockHACCP</Link>

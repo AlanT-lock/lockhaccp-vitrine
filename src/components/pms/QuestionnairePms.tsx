@@ -12,6 +12,8 @@ import type { ResultatPms } from "@/components/pms/PageFin";
 import { Recapitulatif } from "@/components/pms/Recapitulatif";
 import { identify, trackEvent } from "@/lib/analytics";
 import { signalerConversion } from "@/lib/conversions";
+import { enregistrerProfil, lireProfil, preRemplir } from "@/lib/generateurs/profil";
+import { QUESTIONS } from "@/lib/pms/genere/questions";
 import { ErreurPms, genererPms } from "@/lib/pms/api";
 import { METIERS } from "@/lib/pms/genere/metiers";
 import {
@@ -86,7 +88,8 @@ export function QuestionnairePms({ onEnCours, onGenere }: Props) {
   };
 
   const choisirMetier = (m: MetierId) => {
-    if (m !== reponses.metier) setReponses(reponsesInitiales(m));
+    // Coordonnées, effectif… déjà donnés à un autre générateur : repris du profil.
+    if (m !== reponses.metier) setReponses(preRemplir(reponsesInitiales(m), lireProfil(), QUESTIONS.map((q) => q.id)));
     trackEvent("pms_metier_choisi", { metier: m });
     signalerConversion("conversion_pms_commence");
     setMontrerErreurs(false);
@@ -146,6 +149,7 @@ export function QuestionnairePms({ onEnCours, onGenere }: Props) {
       const email = String(reponses["coordonnees.email"] ?? "").trim();
       if (email) identify(email);
       signalerConversion("conversion_pms_genere");
+      enregistrerProfil(reponses);
       effacerBrouillon();
       setTermine(true);
       onGenere?.({ lien: r.lien, email: String(reponses["coordonnees.email"] ?? ""), reponses, resume: r.resume });
