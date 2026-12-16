@@ -41,6 +41,8 @@ export function QuestionnairePms({ onEnCours, onGenere }: Props) {
   const [brouillon, setBrouillon] = useState<ReturnType<typeof lireBrouillon>>(null);
   const [montrerErreurs, setMontrerErreurs] = useState(false);
   const [envoi, setEnvoi] = useState(false);
+  /** Avancement de la génération (0 à 1), affiché sur le bouton. */
+  const [progression, setProgression] = useState(0);
   const [erreurEnvoi, setErreurEnvoi] = useState<string | null>(null);
   const [erreursServeur, setErreursServeur] = useState<Record<string, string>>({});
   const [termine, setTermine] = useState(false);
@@ -142,9 +144,10 @@ export function QuestionnairePms({ onEnCours, onGenere }: Props) {
       return;
     }
     setEnvoi(true);
+    setProgression(0);
     setErreurEnvoi(null);
     try {
-      const r = await genererPms(reponses, siteWeb);
+      const r = await genererPms(reponses, siteWeb, setProgression);
       trackEvent("pms_genere", { metier: reponses.metier });
       // Rattache les statistiques de visite à la demande (comme pour les formulaires de contact).
       const email = String(reponses["coordonnees.email"] ?? "").trim();
@@ -254,7 +257,9 @@ export function QuestionnairePms({ onEnCours, onGenere }: Props) {
                 <Button variant="hero" onClick={suivant} className="gap-2">Suivant <ArrowRight className="h-4 w-4" /></Button>
               ) : (
                 <Button variant="hero" onClick={generer} disabled={envoi} className="gap-2">
-                  {envoi ? <><Loader2 className="h-4 w-4 animate-spin" /> Génération de votre PMS…</> : "Générer mon PMS"}
+                  {envoi
+                    ? <><Loader2 className="h-4 w-4 animate-spin" /> Préparation de vos documents… {Math.round(progression * 100)} %</>
+                    : "Générer mon PMS"}
                 </Button>
               )}
             </div>
