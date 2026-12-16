@@ -109,7 +109,7 @@ export function GrilleModules() {
             <div className="mt-auto max-w-md pt-8">
               <h3 className="font-heading text-2xl font-bold sm:text-3xl">Votre PMS gratuit</h3>
               <p className="mt-2 leading-relaxed text-white/90">
-                Le Plan de Maîtrise Sanitaire de votre établissement en 10 minutes : il paramètre l'application pour vous.
+                Le Plan de Maîtrise Sanitaire de votre établissement en moins de 3 minutes : il paramètre l'application pour vous.
               </p>
             </div>
             {/* Les vrais documents du dossier, en éventail */}

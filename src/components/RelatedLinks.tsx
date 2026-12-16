@@ -68,13 +68,13 @@ export const FEATURE_RELATED = {
   tracabilite: [
     { to: "/fonctionnalites/receptions", label: "Contrôle à réception", description: "Capturez les infos à la source." },
     { to: "/fonctionnalites/etiquettes", label: "Étiquettes DLC", description: "DLC, n° de lot et allergènes, imprimés." },
-    { to: "/plan-de-maitrise-sanitaire", label: "Plan de Maîtrise Sanitaire gratuit", description: "Votre dossier PMS en 10 minutes." },
+    { to: "/plan-de-maitrise-sanitaire", label: "Plan de Maîtrise Sanitaire gratuit", description: "Votre dossier PMS en moins de 3 minutes." },
     { to: "/blog/controle-sanitaire-restaurant-inspecteur-ddpp", label: "Le contrôle sanitaire", description: "Les documents demandés." },
   ],
   nettoyage: [
     { to: "/fonctionnalites/checklist", label: "Check-lists personnalisées", description: "Ouverture, fermeture, service." },
     { to: "/fonctionnalites/temperatures", label: "Relevés de température", description: "Un relevé en quelques secondes." },
-    { to: "/plan-de-maitrise-sanitaire", label: "Plan de Maîtrise Sanitaire gratuit", description: "Votre dossier PMS en 10 minutes." },
+    { to: "/plan-de-maitrise-sanitaire", label: "Plan de Maîtrise Sanitaire gratuit", description: "Votre dossier PMS en moins de 3 minutes." },
     { to: "/blog/plan-nettoyage-gratuit-modele", label: "Plan de nettoyage cuisine : modèle gratuit", description: "Exemple HACCP, nettoyage puis désinfection." },
     { to: "/blog/planning-nettoyage-cuisine-restaurant", label: "Planning de nettoyage : le guide", description: "Fréquences, exemple et fiche de suivi." },
   ],
