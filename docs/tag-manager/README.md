@@ -21,6 +21,7 @@ toujours satisfaite, aucun changement n'est à faire dans le conteneur.
 | GA4 - page_view (changement de page)  | Changement d'historique                       | `analytics_storage` |
 | GA4 - Conversions du site             | Événements `conversion_*` (nom = `{{Event}}`, paramètres `formulaire`, `store`) | `analytics_storage` |
 | Google Ads - PMS commencé / généré    | `conversion_pms_commence` / `conversion_pms_genere` | `ad_storage`  |
+| GA4 - Étapes des générateurs (balise 31, depuis la version 9) | « Générateurs - étapes » (déclencheur 30, regex `^generateur_(etape\|erreur\|champ_manquant)$`), nom = `{{Event}}`, 6 paramètres | `analytics_storage` |
 
 Dans GA4 (propriété 515170580), la mesure améliorée « changements de page basés sur
 l'historique » est désactivée : c'est la balise page_view ci-dessus qui compte les pages
@@ -39,6 +40,33 @@ l'historique » est désactivée : c'est la balise page_view ci-dessus qui compt
 | `conversion_app`            | Clic vers l'App Store ou Google Play                         | `store` : `app_store` / `google_play` |
 | `conversion_telephone`      | Clic sur un numéro de téléphone                              |                                     |
 | `conversion_email`          | Clic sur une adresse e-mail                                  |                                     |
+
+## Suivi des abandons des générateurs (version 9, publiée le 16/12/2026)
+
+Code : `src/lib/generateurs/suivi-etapes.ts`. Pour le PMS, les affichages et le DUERP, le site
+pousse dans `dataLayer` (et envoie au suivi interne) :
+
+| Événement (dataLayer)        | Quand                                                     | Paramètres |
+| ---------------------------- | --------------------------------------------------------- | ---------- |
+| `generateur_etape`           | Chaque écran affiché, 1 fois par écran et par chargement de page ; écran `fin` après la génération | `generateur`, `etape`, `etape_nom`, `metier` |
+| `generateur_champ_manquant`  | « Suivant » ou « Générer » refusé, 1 fois par écran       | `generateur`, `etape`, `etape_nom` |
+| `generateur_erreur`          | Échec de la génération                                    | `generateur`, `statut` (code HTTP ou `reseau`), `message` (nettoyé, 100 caractères au plus) |
+
+Jamais d'e-mail, de nom, de téléphone ni de ville : `message` remplace les adresses e-mail et les
+suites de 5 chiffres ou plus. Noms d'écrans — PMS : metier, activite, preparations,
+equipements, recapitulatif, coordonnees ; affichages : metier, etablissement, carte,
+prix_paiement, salaries, recapitulatif, coordonnees ; DUERP : metier, equipe, espaces,
+equipements, prevention, acces_document, recapitulatif, coordonnees.
+
+Tag Manager : variables de couche de données `DLV - generateur`, `DLV - etape`,
+`DLV - etape_nom`, `DLV - metier`, `DLV - statut`, `DLV - message` (24 à 29), déclencheur 30,
+balise 31. GA4 : dimensions personnalisées (portée événement) « Générateur » (`generateur`),
+« Étape du générateur » (`etape_nom`), « Statut erreur » (`statut`), « Message erreur »
+(`message`). Ce ne sont **ni des conversions Google Ads ni des événements clés GA4** ; les
+conversions `conversion_*` ne changent pas.
+
+Vérifié le 16/12/2026 sur lockhaccp.fr : 2 écrans parcourus = 2 `generateur_etape` dans le
+rapport en temps réel GA4.
 
 ## Campagne « Application HACCP » (décembre 2026) : conversions créées, conteneur à publier
 
