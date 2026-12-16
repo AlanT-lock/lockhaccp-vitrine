@@ -1,121 +1,149 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  ETAPES, ecranDesErreurs, ecransEtape, erreursEcran, erreursEtape, premierEcranEnErreur, valeurSaisie, lireBrouillon, nettoyerReponses, premiereEtapeEnErreur, questionsDeLEtape, repartirErreursServeur,
-  reponsesInitiales, sauverBrouillon,
+  ETAPE_COORDONNEES, ETAPE_RECAPITULATIF, ETAPES, erreursEtape, lireBrouillon, nettoyerReponses, premiereEtapeEnErreur,
+  questionsDeLEtape, repartirErreursServeur, reponsesInitiales, sauverBrouillon, valeurSaisie,
 } from "./questionnaire";
-import type { ElementListe, Reponses } from "./genere/types";
+import type { Reponses } from "./genere/types";
+import { VERSION_REFERENTIEL } from "./genere/version";
 
-describe("étapes du questionnaire", () => {
-  it("8 étapes, titres en français", () => {
-    expect(ETAPES).toHaveLength(8);
-    expect(ETAPES[0].titre).toBe("Votre métier");
-    expect(ETAPES[7].titre).toBe("Vos coordonnées");
+const ids = (etape: number, r: Reponses) => questionsDeLEtape(etape, r).map((q) => q.id);
+
+describe("étapes du questionnaire (2026.5)", () => {
+  it("6 étapes : métier, activité, préparations, équipements et nettoyage, récapitulatif, coordonnées", () => {
+    expect(VERSION_REFERENTIEL).toBe("2026.5");
+    expect(ETAPES.map((e) => e.titre)).toEqual([
+      "Votre métier", "Votre activité", "Ce que vous préparez", "Équipements et nettoyage", "Récapitulatif", "Vos coordonnées",
+    ]);
+    expect(ETAPE_RECAPITULATIF).toBe(5);
+    expect(ETAPE_COORDONNEES).toBe(6);
   });
 
-  it("une boulangerie n'a pas la question sur la viande bovine", () => {
-    const ids = questionsDeLEtape(3, reponsesInitiales("boulangerie_patisserie")).map((q) => q.id);
-    expect(ids).not.toContain("prep.autres_viandes_crues");
-    expect(ids).toContain("prep.cuisson_avance");
+  it("restaurant : une seule question par étape, sauf équipements et nettoyage", () => {
+    const r = reponsesInitiales("restauration_commerciale");
+    expect(ids(2, r)).toEqual(["activite.modes_vente"]);
+    expect(ids(3, r)).toEqual(["prep.activites"]);
+    expect(ids(4, r)).toEqual(["equipements.refrigerateur", "equipements.congelateur", "equipements.friteuse", "nettoyage.zones_cochees"]);
+    expect(ids(5, r)).toEqual([]);
+    expect(ids(6, r)).toEqual(["coordonnees.nom", "coordonnees.ville", "coordonnees.telephone", "coordonnees.email", "coordonnees.consentement"]);
   });
 
-  it("la remise en température est posée même sans préparation à l'avance", () => {
-    const r = { ...reponsesInitiales("restauration_commerciale"), "prep.cuisson_avance": false } as Reponses;
-    expect(questionsDeLEtape(3, r).map((q) => q.id)).toContain("prep.remise_temperature");
+  it("plus d'adresse, de code postal, d'effectif, de formation, de services par jour", () => {
+    const toutes = [1, 2, 3, 4, 5, 6].flatMap((e) => ids(e, reponsesInitiales("restauration_commerciale")));
+    for (const id of [
+      "coordonnees.adresse", "coordonnees.code_postal", "personnel.effectif", "personnel.formation_hygiene",
+      "organisation.responsable_hygiene", "organisation.eau", "activite.services_par_jour", "equipements.froids", "nettoyage.zones",
+    ]) expect(toutes).not.toContain(id);
+  });
+
+  it("poisson assaini demandé seulement si « poisson cru » est coché", () => {
+    const r = { ...reponsesInitiales("traiteur"), "prep.activites": ["oeufs_crus"] } as Reponses;
+    expect(ids(3, r)).not.toContain("prep.poisson_cru_assaini");
+    expect(ids(3, { ...r, "prep.activites": ["poisson_cru"] } as Reponses)).toContain("prep.poisson_cru_assaini");
+  });
+
+  it("pas de question friteuse pour une épicerie", () => {
+    expect(ids(4, reponsesInitiales("epicerie_primeur"))).not.toContain("equipements.friteuse");
   });
 });
 
-describe("réponses initiales", () => {
-  it("une poissonnerie reçoit un étal à 0 / +2 °C", () => {
-    const eqs = reponsesInitiales("poissonnerie")["equipements.froids"] as Array<Record<string, unknown>>;
-    expect(eqs.find((e) => e.type === "vitrine_poisson")).toMatchObject({ consigne_min: 0, consigne_max: 2 });
+describe("réponses initiales : cases du métier cochées d'avance", () => {
+  it("restaurant : préparations et zones habituelles cochées", () => {
+    const r = reponsesInitiales("restauration_commerciale");
+    expect(r["prep.activites"]).toEqual(expect.arrayContaining(["legumes_crus", "cuisson_avance"]));
+    expect((r["nettoyage.zones_cochees"] as string[]).length).toBeGreaterThan(0);
+    expect(r["activite.modes_vente"]).toEqual([]);
   });
 
-  it("zones précochées pré-remplies, plus de liste de produits (v2)", () => {
-    const r = reponsesInitiales("restauration_commerciale");
-    expect((r["nettoyage.zones"] as unknown[]).length).toBe(4);
-    expect(r["nettoyage.produits"]).toBeUndefined();
+  it("chaque métier a au moins une zone cochée, et seulement des cases qui lui sont proposées", () => {
+    for (const m of ["boulangerie_patisserie", "poissonnerie", "cremerie_fromagerie", "glacier_chocolatier"] as const) {
+      const r = reponsesInitiales(m);
+      expect((r["nettoyage.zones_cochees"] as string[]).length).toBeGreaterThan(0);
+      const proposees = questionsDeLEtape(3, r)[0].options!.filter((o) => !o.metiers || o.metiers.includes(m)).map((o) => o.valeur);
+      for (const c of r["prep.activites"] as string[]) expect(proposees).toContain(c);
+    }
+    expect(reponsesInitiales("boulangerie_patisserie")["prep.activites"]).not.toContain("poisson_cru");
   });
 });
 
 describe("contrôle par étape", () => {
   const complet = (): Reponses => ({
     ...reponsesInitiales("restauration_commerciale"),
+    "activite.modes_vente": ["sur_place"],
+    "equipements.refrigerateur": true,
+    "equipements.congelateur": true,
+    "equipements.friteuse": false,
     "coordonnees.nom": "Chez Paul",
-    "coordonnees.adresse": "1 rue A",
-    "coordonnees.code_postal": "75001",
     "coordonnees.ville": "Paris",
     "coordonnees.telephone": "01 02 03 04 05",
     "coordonnees.email": "paul@exemple.fr",
     "coordonnees.consentement": true,
   }) as Reponses;
 
-  it("étape 8 : e-mail invalide et consentement non coché", () => {
+  it("questionnaire complet : aucune étape en erreur", () => {
+    expect(premiereEtapeEnErreur(complet())).toBeNull();
+  });
+
+  it("étape 6 : ville obligatoire, e-mail invalide et consentement non coché", () => {
     const r = { ...complet(), "coordonnees.email": "paul", "coordonnees.consentement": false } as Reponses;
-    const e = erreursEtape(8, r);
+    delete r["coordonnees.ville"];
+    const e = erreursEtape(6, r);
+    expect(e["coordonnees.ville"]).toBeTruthy();
     expect(e["coordonnees.email"]).toMatch(/e-mail/);
-    expect(e["coordonnees.consentement"]).toMatch(/consentement|cochez/i);
+    expect(e["coordonnees.consentement"]).toMatch(/cochez/i);
+    expect(erreursEtape(6, complet())).toEqual({});
   });
 
-  it("étape 8 complète : aucune erreur", () => {
-    expect(erreursEtape(8, complet())).toEqual({});
+  it("étape 3 : aucune case cochée, c'est permis", () => {
+    expect(erreursEtape(3, { ...complet(), "prep.activites": [] } as Reponses)).toEqual({});
   });
 
-  it("étape 3 : une question oui/non sans réponse bloque", () => {
-    const r = reponsesInitiales("restauration_commerciale");
-    expect(Object.keys(erreursEtape(3, r))).toContain("prep.autres_viandes_crues");
+  it("étape 4 : oui/non sans réponse et aucune zone cochée bloquent", () => {
+    const r = { ...complet(), "nettoyage.zones_cochees": [] } as Reponses;
+    delete r["equipements.friteuse"];
+    const e = erreursEtape(4, r);
+    expect(e["equipements.friteuse"]).toMatch(/oui ou non/i);
+    expect(e["nettoyage.zones_cochees"]).toMatch(/zone/i);
   });
 
-  it("étape 4 : consigne manquante et plus de 20 équipements refusés, comme sur le serveur (revue finale I7)", () => {
-    const sansConsigne = { ...complet(), "equipements.froids": [{ nom: "Frigo", type: "refrigerateur" }] } as Reponses;
-    expect(erreursEtape(4, sansConsigne)["equipements.froids"]).toMatch(/consigne/i);
-    const trop = Array.from({ length: 21 }, (_, i) => ({ nom: `F${i}`, type: "refrigerateur", consigne_max: 4 }));
-    expect(erreursEtape(4, { ...complet(), "equipements.froids": trop } as Reponses)["equipements.froids"]).toMatch(/20/);
-    const nomLong = [{ nom: "N".repeat(81), type: "refrigerateur", consigne_max: 4 }];
-    expect(erreursEtape(4, { ...complet(), "equipements.froids": nomLong } as Reponses)["equipements.froids"]).toMatch(/80/);
-  });
-
-  it("étape 5 : surfaces bornées comme sur le serveur (revue finale I7)", () => {
-    const surfaces = Array.from({ length: 30 }, (_, i) => ({ nom: `S${i}`, frequence: "Hebdo" }));
-    const zones = Array.from({ length: 6 }, (_, i) => ({ nom: `Z${i}`, surfaces }));
-    expect(erreursEtape(5, { ...complet(), "nettoyage.zones": zones } as Reponses)["nettoyage.zones"]).toMatch(/150/);
-  });
-});
-
-describe("avant l'envoi (revue finale I7)", () => {
-  it("renvoie la première étape incomplète", () => {
+  it("première étape incomplète", () => {
     expect(premiereEtapeEnErreur(reponsesInitiales("restauration_commerciale"))).toBe(2);
     expect(premiereEtapeEnErreur({} as Reponses)).toBe(1);
   });
 
-  it("erreurs du serveur rangées sous leur question, on revient à la plus en amont", () => {
+  it("texte facultatif effacé : non envoyé ; obligatoire : conservé", () => {
+    const nom = questionsDeLEtape(6, complet()).find((q) => q.id === "coordonnees.nom")!;
+    expect(valeurSaisie({ ...nom, obligatoire: false }, "   ")).toBeUndefined();
+    expect(valeurSaisie(nom, "")).toBe("");
+  });
+});
+
+describe("erreurs du serveur", () => {
+  it("rangées sous leur question, on revient à la plus en amont", () => {
     const r = repartirErreursServeur([
       "coordonnees.email : adresse e-mail invalide",
-      "prep.autres_viandes_crues : réponse manquante",
+      "equipements.friteuse : réponse manquante",
       "Métier inconnu",
     ]);
-    expect(r.etape).toBe(3);
+    expect(r.etape).toBe(4);
     expect(r.erreurs).toEqual({
       "coordonnees.email": "adresse e-mail invalide",
-      "prep.autres_viandes_crues": "réponse manquante",
+      "equipements.friteuse": "réponse manquante",
     });
     expect(repartirErreursServeur(["Demande illisible"]).etape).toBeNull();
   });
 });
 
 describe("nettoyage des réponses", () => {
-  it("retire la cellule de refroidissement quand il n'y a plus de préparation à l'avance", () => {
-    const r = {
-      ...reponsesInitiales("restauration_commerciale"),
-      "prep.cuisson_avance": false,
-      "equipements.cellule_refroidissement": true,
-    } as Reponses;
-    expect(nettoyerReponses(r)["equipements.cellule_refroidissement"]).toBeUndefined();
+  it("retire la réponse sur le poisson assaini quand « poisson cru » est décoché", () => {
+    const r = { ...reponsesInitiales("traiteur"), "prep.activites": [], "prep.poisson_cru_assaini": true } as Reponses;
+    expect(nettoyerReponses(r)["prep.poisson_cru_assaini"]).toBeUndefined();
   });
 });
 
-describe("brouillon (Review Focus 5)", () => {
+describe("brouillon", () => {
   const stock: Record<string, string> = {};
   beforeEach(() => {
+    for (const k of Object.keys(stock)) delete stock[k];
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => stock[k] ?? null,
       setItem: (k: string, v: string) => { stock[k] = v; },
@@ -132,103 +160,30 @@ describe("brouillon (Review Focus 5)", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("brouillon d'une ancienne version du questionnaire ignoré (revue finale I7)", () => {
-    sauverBrouillon(reponsesInitiales("traiteur"), 4);
-    const brut = JSON.parse(stock["lockhaccp-pms-brouillon"]);
-    expect(brut.version).toBeTruthy();
-    stock["lockhaccp-pms-brouillon"] = JSON.stringify({ ...brut, version: "2020.0" });
+  it("brouillon 2026.4 (ancien questionnaire en 8 étapes) : oublié, on repart de zéro sans erreur", () => {
+    stock["lockhaccp-pms-brouillon"] = JSON.stringify({
+      version: "2026.4",
+      reponses: { metier: "traiteur", "prep.cuisson_avance": true, "equipements.froids": [{ nom: "Frigo" }] },
+      etape: 8,
+    });
     expect(lireBrouillon()).toBeNull();
+    expect(stock["lockhaccp-pms-brouillon"]).toBeUndefined();
+    for (const v of ["2026.1", "2020.0", undefined]) {
+      stock["lockhaccp-pms-brouillon"] = JSON.stringify({ version: v, reponses: { metier: "traiteur" }, etape: 3 });
+      expect(lireBrouillon()).toBeNull();
+    }
   });
 
-  it("brouillon de la version 2026.1 repris, sans les réponses supprimées (revue finale I4)", () => {
-    const ancien = { ...reponsesInitiales("traiteur"), "nettoyage.produits": [{ nom: "Javel" }], "nettoyage.prestataire_nuisibles": true };
-    stock["lockhaccp-pms-brouillon"] = JSON.stringify({ version: "2026.1", reponses: ancien, etape: 6 });
+  it("étape hors limites ramenée dans le questionnaire", () => {
+    stock["lockhaccp-pms-brouillon"] = JSON.stringify({ version: VERSION_REFERENTIEL, reponses: { metier: "traiteur" }, etape: 8 });
     expect(lireBrouillon()?.etape).toBe(6);
-    stock["lockhaccp-pms-brouillon"] = JSON.stringify({ version: "2026.2", reponses: { ...ancien, "activite.volume_jour": 80 }, etape: 6 });
-    const b2 = lireBrouillon();
-    expect(b2?.etape).toBe(6);
-    expect(b2?.reponses["activite.volume_jour"]).toBeUndefined();
-    stock["lockhaccp-pms-brouillon"] = JSON.stringify({ version: "2026.1", reponses: ancien, etape: 6 });
-    const b = lireBrouillon();
-    expect(b?.etape).toBe(6);
-    expect(b?.reponses.metier).toBe("traiteur");
-    expect(b?.reponses["nettoyage.produits"]).toBeUndefined();
-    expect(b?.reponses["nettoyage.prestataire_nuisibles"]).toBeUndefined();
-    expect(b?.reponses["nettoyage.zones"]).toEqual(ancien["nettoyage.zones"]);
   });
 
-  it("stockage indisponible : aucune erreur", () => {
+  it("stockage indisponible ou brouillon abîmé : aucune erreur", () => {
+    stock["lockhaccp-pms-brouillon"] = "pas du json";
+    expect(lireBrouillon()).toBeNull();
     vi.stubGlobal("localStorage", { getItem: () => { throw new Error("bloqué"); }, setItem: () => { throw new Error("bloqué"); } });
     expect(() => sauverBrouillon(reponsesInitiales("traiteur"), 2)).not.toThrow();
     expect(lireBrouillon()).toBeNull();
-  });
-});
-
-describe("étape 5 : un écran par zone (v2)", () => {
-  const r = () => ({ ...reponsesInitiales("restauration_commerciale") }) as Reponses;
-
-  it("écrans : choix des zones puis une page par zone (plus de question sur le produit)", () => {
-    const e = ecransEtape(5, r());
-    expect(e).toEqual([{ type: "zones" }, ...[0, 1, 2, 3].map((index) => ({ type: "zone", index }))]);
-    expect(ecransEtape(3, r())).toEqual([{ type: "questions" }]);
-  });
-
-  it("écran des zones : au moins une zone", () => {
-    const vide = { ...r(), "nettoyage.zones": [] } as Reponses;
-    expect(erreursEcran(5, { type: "zones" }, vide)["nettoyage.zones"]).toMatch(/zone/i);
-    expect(erreursEcran(5, { type: "zones" }, r())).toEqual({});
-  });
-
-  it("écran d'une zone : au moins une surface, seulement pour cette zone", () => {
-    const zones = r()["nettoyage.zones"] as ElementListe[];
-    zones[1] = { ...zones[1], surfaces: [] };
-    const x = { ...r(), "nettoyage.zones": zones } as Reponses;
-    expect(erreursEcran(5, { type: "zone", index: 1 }, x)["nettoyage.zones"]).toMatch(/surface/i);
-    expect(erreursEcran(5, { type: "zone", index: 0 }, x)).toEqual({});
-  });
-
-  it("une zone sans surface bloque toujours l'envoi final", () => {
-    const zones = r()["nettoyage.zones"] as ElementListe[];
-    zones[0] = { ...zones[0], surfaces: [] };
-    expect(Object.keys(erreursEtape(5, { ...r(), "nettoyage.zones": zones } as Reponses))).toContain("nettoyage.zones");
-  });
-});
-
-describe("erreurs sur le bon écran (revue finale I1)", () => {
-  const complet = () => ({ ...reponsesInitiales("restauration_commerciale") }) as Reponses;
-
-  it("texte facultatif effacé : non envoyé ; obligatoire : conservé", () => {
-    const produit = { ...QUESTIONS_ETAPE8().find((q) => q.id === "coordonnees.nom")!, obligatoire: false };
-    expect(valeurSaisie(produit, "   ")).toBeUndefined();
-    expect(valeurSaisie(produit, "Javel")).toBe("Javel");
-    const nom = { ...produit, obligatoire: true };
-    expect(valeurSaisie(nom, "")).toBe("");
-  });
-
-  it("zone sans surface : écran de cette zone", () => {
-    const r = complet();
-    const zones = r["nettoyage.zones"] as ElementListe[];
-    zones[2] = { ...zones[2], surfaces: [] };
-    expect(ecranDesErreurs(5, ["nettoyage.zones"], r)).toBe(3);
-  });
-
-  it("premier écran incomplet de tout le questionnaire", () => {
-    const r = complet();
-    expect(premierEcranEnErreur(r)).toEqual({ etape: 2, ecran: 0 });
-    expect(premierEcranEnErreur({} as Reponses)).toEqual({ etape: 1, ecran: 0 });
-  });
-});
-
-function QUESTIONS_ETAPE8() {
-  return questionsDeLEtape(8, reponsesInitiales("restauration_commerciale"));
-}
-
-describe("plafonds alignés sur le serveur (revue finale I3)", () => {
-  it("15 zones au plus, dès l'écran du choix des zones ; 5 friteuses au plus", () => {
-    const r = reponsesInitiales("restauration_commerciale");
-    const zones = Array.from({ length: 16 }, (_, i) => ({ nom: `Zone ${i}`, surfaces: [{ nom: "Sols", frequence: "Hebdo" }] }));
-    expect(erreursEcran(5, { type: "zones" }, { ...r, "nettoyage.zones": zones } as Reponses)["nettoyage.zones"]).toMatch(/15/);
-    const friteuses = Array.from({ length: 6 }, (_, i) => ({ nom: `F${i}` }));
-    expect(erreursEtape(4, { ...r, "equipements.friteuses": friteuses } as Reponses)["equipements.friteuses"]).toMatch(/5/);
   });
 });

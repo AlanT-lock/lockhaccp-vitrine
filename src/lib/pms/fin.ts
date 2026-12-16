@@ -3,6 +3,7 @@
 // des fiches du dossier (supabase/functions/_shared/pms/registres.ts) : une fiche par
 // équipement froid, par zone et par friteuse, la réception notée à chaque livraison.
 import type { LigneComparatif } from "@/components/accueil/ComparatifPapier";
+import { completerReponses } from "./genere/reponses";
 import type { ElementListe, Reponses } from "./genere/types";
 
 export interface BilanPapier {
@@ -13,7 +14,10 @@ export interface BilanPapier {
 
 const liste = (v: unknown): ElementListe[] => (Array.isArray(v) ? (v as ElementListe[]) : []);
 
-export function bilanPapier(r: Reponses): BilanPapier {
+export function bilanPapier(reponses: Reponses): BilanPapier {
+  // 2026.5 : réfrigérateur, congélateur et friteuse en oui/non, zones cochées →
+  // mêmes lignes que dans le dossier.
+  const r = completerReponses(reponses);
   return {
     froids: liste(r["equipements.froids"]).length,
     zones: liste(r["nettoyage.zones"]).length,

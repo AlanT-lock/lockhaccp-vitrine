@@ -11,6 +11,7 @@ import { signalerConversion } from "@/lib/conversions";
 import { ErreurGenerateur, generer, obtenirApercu, type Resume } from "@/lib/generateurs/api";
 import { enregistrerProfil, lireProfil } from "@/lib/generateurs/profil";
 import { marquerGenere } from "@/lib/generateurs/suivi";
+import { suivreChampManquant, suivreErreur, suivreEtape, suivreFin } from "@/lib/generateurs/suivi-etapes";
 import {
   type DefinitionGenerateur, derniereEtape, effacerBrouillon, erreursEtape, lireBrouillon, nettoyerReponses,
   premiereEtapeEnErreur, questionsDeLEtape, repartirErreursServeur, reponsesInitiales, sauverBrouillon,
@@ -61,6 +62,14 @@ export function QuestionnaireGenerateur({ g, recapitulatif, libelleBouton, libel
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [etape]);
 
+  // Suivi des abandons : chaque écran affiché, une fois par chargement de page
+  // (sans aucune coordonnée, voir lib/generateurs/suivi-etapes).
+  useEffect(() => {
+    if (!termine) suivreEtape(g.id, etape, reponses.metier);
+    // Le métier est lu au moment où l'écran s'affiche.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.id, etape, termine]);
+
   const enCours = etape > 1 || termine;
   useEffect(() => {
     onEnCours?.(enCours);
@@ -98,6 +107,7 @@ export function QuestionnaireGenerateur({ g, recapitulatif, libelleBouton, libel
 
   const suivant = () => {
     if (Object.keys(erreurs).length > 0) {
+      suivreChampManquant(g.id, etape);
       setMontrerErreurs(true);
       return;
     }
@@ -114,6 +124,7 @@ export function QuestionnaireGenerateur({ g, recapitulatif, libelleBouton, libel
   const envoyer = async () => {
     const incomplete = premiereEtapeEnErreur(g, reponses);
     if (incomplete !== null) {
+      suivreChampManquant(g.id, incomplete);
       allerA(incomplete);
       setMontrerErreurs(true);
       return;
@@ -128,10 +139,12 @@ export function QuestionnaireGenerateur({ g, recapitulatif, libelleBouton, libel
       signalerConversion(`conversion_${g.id}_genere`);
       enregistrerProfil(reponses);
       marquerGenere(g.id);
+      suivreFin(g.id, reponses.metier);
       effacerBrouillon(g);
       setTermine(true);
       onGenere?.({ lien: r.lien, email, resume: r.resume });
     } catch (e) {
+      suivreErreur(g.id, e instanceof ErreurGenerateur ? e.statut : "reseau", e instanceof Error ? e.message : String(e));
       const aCorriger = e instanceof ErreurGenerateur && e.statut === 400 ? repartirErreursServeur(g, e.erreurs) : null;
       if (aCorriger?.etape) {
         setErreursServeur(aCorriger.erreurs);

@@ -42,7 +42,7 @@ async function poster(parametres: string, corps: Corps): Promise<{ statut: numbe
 function erreur(statut: number, corps: Corps): ErreurPms {
   if (statut === 0) return new ErreurPms(0, "Connexion impossible. Vérifiez votre accès à Internet et réessayez.");
   const message = statut === 409 && !String(corps.message ?? "").includes("documents")
-    ? "Le questionnaire a été mis à jour : rechargez la page (vos réponses sont conservées)."
+    ? "Le questionnaire a été mis à jour : rechargez la page pour continuer."
     : (corps.message as string) || "Une erreur est survenue. Réessayez dans quelques minutes.";
   return new ErreurPms(statut, message, Array.isArray(corps.erreurs) ? (corps.erreurs as string[]) : []);
 }

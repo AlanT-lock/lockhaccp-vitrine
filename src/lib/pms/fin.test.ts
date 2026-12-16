@@ -14,6 +14,17 @@ describe("bilan du dossier papier", () => {
     expect(bilanPapier(r)).toEqual({ froids: 3, zones: 2, friteuses: 1 });
   });
 
+  it("2026.5 : réponses oui/non et zones cochées, comptées comme dans le dossier", () => {
+    const r = {
+      ...reponsesInitiales("restauration_commerciale"),
+      "equipements.refrigerateur": true,
+      "equipements.congelateur": true,
+      "equipements.friteuse": false,
+      "nettoyage.zones_cochees": ["Cuisine", "Plonge", "Sanitaires"],
+    } as Reponses;
+    expect(bilanPapier(r)).toEqual({ froids: 2, zones: 3, friteuses: 0 });
+  });
+
   it("des réponses absentes comptent pour zéro", () => {
     expect(bilanPapier({ metier: "traiteur" } as Reponses)).toEqual({ froids: 0, zones: 0, friteuses: 0 });
   });
