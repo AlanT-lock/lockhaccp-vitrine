@@ -13,6 +13,7 @@ import { Recapitulatif } from "@/components/pms/Recapitulatif";
 import { identify, trackEvent } from "@/lib/analytics";
 import { signalerConversion } from "@/lib/conversions";
 import { enregistrerProfil, lireProfil, preRemplir } from "@/lib/generateurs/profil";
+import { marquerGenere } from "@/lib/generateurs/suivi";
 import { QUESTIONS } from "@/lib/pms/genere/questions";
 import { ErreurPms, genererPms } from "@/lib/pms/api";
 import { METIERS } from "@/lib/pms/genere/metiers";
@@ -150,6 +151,7 @@ export function QuestionnairePms({ onEnCours, onGenere }: Props) {
       if (email) identify(email);
       signalerConversion("conversion_pms_genere");
       enregistrerProfil(reponses);
+      marquerGenere("pms");
       effacerBrouillon();
       setTermine(true);
       onGenere?.({ lien: r.lien, email: String(reponses["coordonnees.email"] ?? ""), reponses, resume: r.resume });

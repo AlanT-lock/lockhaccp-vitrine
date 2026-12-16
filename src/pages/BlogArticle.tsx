@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Seo } from "@/components/Seo";
-import EncartPms from "@/components/blog/EncartPms";
+import EncartOutil from "@/components/blog/EncartOutil";
+import { encartPourArticle } from "@/lib/blog-encarts";
 import EncartAuteur from "@/components/blog/EncartAuteur";
 import Monogramme from "@/components/blog/Monogramme";
 import NotFound from "@/pages/NotFound";
@@ -46,7 +47,7 @@ const MARQUEUR_ENCART = "<!-- encart-pms -->";
 type PropsCorps = { surClic: (e: MouseEvent<HTMLDivElement>) => void };
 
 /** Corps HTML d'un article, chargé à la demande (un fichier JS par article). */
-function CorpsArticle({ html, surClic }: PropsCorps & { html: string }) {
+function CorpsArticle({ html, surClic, slug }: PropsCorps & { html: string; slug: string }) {
   const [avant, apres] = html.includes(MARQUEUR_ENCART) ? html.split(MARQUEUR_ENCART) : [html, ""];
   const faq = extraireFaq(html);
   return (
@@ -57,7 +58,7 @@ function CorpsArticle({ html, surClic }: PropsCorps & { html: string }) {
         </Helmet>
       )}
       <div className="article-corps mt-10" onClick={surClic} dangerouslySetInnerHTML={{ __html: avant }} />
-      <EncartPms />
+      <EncartOutil outil={encartPourArticle(slug)} />
       {apres && <div className="article-corps" onClick={surClic} dangerouslySetInnerHTML={{ __html: apres }} />}
     </>
   );
@@ -70,7 +71,7 @@ function corpsDe(slug: string): ComponentType<PropsCorps> {
     const charger = chargeurCorps(slug);
     C = lazy(async () => {
       const article = await charger!();
-      return { default: (props: PropsCorps) => <CorpsArticle html={article.html} {...props} /> };
+      return { default: (props: PropsCorps) => <CorpsArticle html={article.html} slug={slug} {...props} /> };
     });
     corpsParSlug.set(slug, C);
   }

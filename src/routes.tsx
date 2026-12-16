@@ -7,6 +7,7 @@ import { PAGES_FIXES } from "./lib/pages";
 export const COMPOSANTS: Record<string, ComponentType> = {
   "/": Index,
   "/tarifs": lazy(() => import("./pages/Pricing")),
+  "/outils-gratuits": lazy(() => import("./pages/OutilsGratuits")),
   "/plan-de-maitrise-sanitaire": lazy(() => import("./pages/PlanMaitriseSanitaire")),
   "/affichages-obligatoires-restaurant": lazy(() => import("./pages/AffichagesObligatoires")),
   "/duerp-restaurant": lazy(() => import("./pages/DuerpRestaurant")),
