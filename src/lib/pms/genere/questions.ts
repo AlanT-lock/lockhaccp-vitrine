@@ -1,7 +1,12 @@
 // FICHIER GÉNÉRÉ par lockhaccp/scripts/pms/synchroniser_vitrine.ts — ne pas modifier.
-// Questions du générateur de PMS, dans l'ordre du questionnaire (spec §6).
-// Étape 1 = choix du métier (hors référentiel), étape 7 = récapitulatif.
-import type { Condition, MetierId, Question } from "./types";
+// Questions du générateur de PMS, dans l'ordre du questionnaire.
+// Référentiel 2026.5 (16/12/2026) : 6 étapes. 1 = choix du métier (hors
+// référentiel), 2 = activité, 3 = préparations (une question à cases à cocher),
+// 4 = équipements et nettoyage, 5 = récapitulatif (site), 6 = coordonnées.
+// Ce que le PMS ne demande plus a une valeur par défaut (reponses.ts) :
+// 2 services par jour, eau du réseau public, nuisibles « prestataire ou interne ».
+import { ZONES_PROPOSEES } from "./suggestions";
+import type { Condition, MetierId, OptionQuestion, Question } from "./types";
 
 const TOUJOURS: Condition = { toujours: true };
 
@@ -23,18 +28,150 @@ const CONGELATION: MetierId[] = [
   "glacier_chocolatier",
 ];
 
+/** Étape des coordonnées (non exigées par l'aperçu du récapitulatif). */
+export const ETAPE_COORDONNEES = 6;
+
+const TOUS_METIERS: MetierId[] = [
+  "restauration_commerciale", "traiteur", "restauration_collective", "boulangerie_patisserie",
+  "boucherie_charcuterie", "poissonnerie", "cremerie_fromagerie", "epicerie_primeur", "glacier_chocolatier",
+];
+
+const POISSON_CRU: MetierId[] = ["restauration_commerciale", "traiteur", "poissonnerie"];
+
+/**
+ * Cases de l'étape 3. Chacune remplace une question oui/non du référentiel
+ * 2026.4 (même identifiant, sans « prep. ») et déclenche exactement les mêmes
+ * dangers et fiches : condition `{ question: "prep.activites", contient: … }`.
+ * `metiers` : à qui la case est proposée (les métiers de l'ancienne question) ;
+ * `cochee` : métiers pour qui elle est cochée d'avance.
+ */
+export const PREPARATIONS: OptionQuestion[] = [
+  {
+    valeur: "autres_viandes_crues",
+    libelle: "Porc, volaille ou agneau achetés crus pour les cuisiner",
+    metiers: RESTAURATION,
+    cochee: RESTAURATION,
+  },
+  {
+    valeur: "viande_hachee",
+    libelle: "Viande hachée préparée sur place (steaks hachés, farces)",
+    metiers: [...RESTAURATION, "boucherie_charcuterie"],
+    cochee: ["boucherie_charcuterie"],
+  },
+  {
+    valeur: "poisson_cru",
+    libelle: "Poisson cru ou peu cuit (sushis, tartares, carpaccios, ceviches)",
+    metiers: POISSON_CRU,
+    cochee: [],
+  },
+  {
+    valeur: "coquillages",
+    libelle: "Coquillages vivants (huîtres, moules, palourdes…)",
+    metiers: POISSON_CRU,
+    cochee: ["poissonnerie"],
+  },
+  {
+    valeur: "oeufs_crus",
+    libelle: "Recettes à base d'œufs crus (mayonnaise maison, mousse au chocolat, tiramisu…)",
+    metiers: [...RESTAURATION, "boulangerie_patisserie", "glacier_chocolatier"],
+    cochee: [],
+  },
+  {
+    valeur: "legumes_crus",
+    libelle: "Fruits ou légumes servis crus (salades, crudités, fruits découpés)",
+    metiers: [...RESTAURATION, "boulangerie_patisserie"],
+    cochee: RESTAURATION,
+  },
+  {
+    valeur: "conserves",
+    libelle: "Ouverture de boîtes de conserve",
+    metiers: RESTAURATION,
+    cochee: RESTAURATION,
+  },
+  {
+    valeur: "cuisson_avance",
+    libelle: "Plats cuits à l'avance puis refroidis (sauces, fonds, plats cuisinés, crème pâtissière)",
+    metiers: CUISSON_AVANCE,
+    cochee: [...RESTAURATION, "boulangerie_patisserie", "boucherie_charcuterie"],
+  },
+  {
+    valeur: "remise_temperature",
+    libelle: "Préparations froides réchauffées pour être servies chaudes",
+    metiers: CUISSON_AVANCE,
+    cochee: RESTAURATION,
+  },
+  {
+    valeur: "maintien_chaud",
+    libelle: "Plats gardés au chaud avant le service ou la vente (bain-marie, vitrine chaude, rôtissoire)",
+    metiers: CUISSON_AVANCE,
+    cochee: ["restauration_collective"],
+  },
+  {
+    valeur: "decongelation",
+    libelle: "Décongélation de produits",
+    metiers: CONGELATION,
+    cochee: [...RESTAURATION, "boulangerie_patisserie", "poissonnerie"],
+  },
+  {
+    valeur: "congelation_maison",
+    libelle: "Congélation de produits frais ou de préparations faites sur place",
+    metiers: CONGELATION,
+    cochee: [],
+  },
+  {
+    valeur: "glaces_maison",
+    libelle: "Glaces fabriquées à partir d'un mélange pasteurisé sur place",
+    metiers: ["glacier_chocolatier"],
+    cochee: ["glacier_chocolatier"],
+  },
+  {
+    valeur: "lait_cru",
+    libelle: "Vente de fromages ou de produits au lait cru",
+    metiers: ["cremerie_fromagerie", "epicerie_primeur"],
+    cochee: ["cremerie_fromagerie"],
+  },
+  {
+    valeur: "cave_affinage",
+    libelle: "Affinage de fromages en cave",
+    metiers: ["cremerie_fromagerie"],
+    cochee: [],
+  },
+  {
+    valeur: "decoupe",
+    libelle: "Découpe ou tranchage à la demande (jambon, fromage, viande)",
+    metiers: ["boucherie_charcuterie", "cremerie_fromagerie", "epicerie_primeur"],
+    cochee: ["boucherie_charcuterie", "cremerie_fromagerie"],
+  },
+  {
+    valeur: "fruits_legumes_vrac",
+    libelle: "Vente de fruits et légumes frais en vrac",
+    metiers: ["epicerie_primeur"],
+    cochee: ["epicerie_primeur"],
+  },
+  {
+    valeur: "livre_collectivites",
+    libelle: "Livraison de collectivités (écoles, entreprises, établissements de santé)",
+    metiers: ["traiteur"],
+    cochee: [],
+  },
+];
+
+/** Zones proposées à l'étape 4 : celles du catalogue de chaque métier (suggestions.ts). */
+function optionsZones(): OptionQuestion[] {
+  const parNom = new Map<string, OptionQuestion>();
+  for (const metier of TOUS_METIERS) {
+    for (const z of ZONES_PROPOSEES[metier]) {
+      const o = parNom.get(z.nom) ?? { valeur: z.nom, libelle: z.nom, metiers: [], cochee: [] };
+      o.metiers!.push(metier);
+      if (z.precochee) o.cochee!.push(metier);
+      parNom.set(z.nom, o);
+    }
+  }
+  return [...parNom.values()];
+}
+
 export const QUESTIONS: Question[] = [
   // ─── Étape 2 : votre activité ───────────────────────────────────────────
-  {
-    id: "activite.services_par_jour",
-    etape: 2,
-    texte: "Combien de services faites-vous par jour ?",
-    aide: "1 si vous servez uniquement le midi ou le soir, 2 si vous servez le midi et le soir.",
-    type: "nombre",
-    metiers: RESTAURATION,
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
   {
     id: "activite.modes_vente",
     etape: 2,
@@ -49,299 +186,81 @@ export const QUESTIONS: Question[] = [
     condition: TOUJOURS,
     obligatoire: true,
   },
-  {
-    id: "activite.livre_collectivites",
-    etape: 2,
-    texte: "Livrez-vous des collectivités (écoles, entreprises, établissements de santé) ?",
-    type: "oui_non",
-    metiers: ["traiteur"],
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
 
   // ─── Étape 3 : ce que vous préparez ─────────────────────────────────────
   {
-    id: "prep.autres_viandes_crues",
+    id: "prep.activites",
     etape: 3,
-    texte: "Achetez-vous du porc, de la volaille ou de l'agneau crus pour les cuisiner ?",
-    type: "oui_non",
-    metiers: RESTAURATION,
+    texte: "Cochez ce que vous faites en cuisine",
+    aide: "Pour n'inclure dans votre PMS que les points qui vous concernent.",
+    type: "choix_multiple",
+    options: PREPARATIONS,
+    metiers: "tous",
     condition: TOUJOURS,
-    obligatoire: true,
+    // Rien à cocher (une épicerie, par exemple) : réponse vide acceptée.
+    obligatoire: false,
   },
   {
-    id: "prep.viande_hachee",
-    etape: 3,
-    texte: "Préparez-vous vous-même de la viande hachée (steaks hachés, farces) ?",
-    type: "oui_non",
-    metiers: [...RESTAURATION, "boucherie_charcuterie"],
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.poisson_cru",
-    etape: 3,
-    texte: "Servez-vous ou vendez-vous du poisson cru ou peu cuit ?",
-    aide: "Sushis, tartares, carpaccios, ceviches, poisson mariné.",
-    type: "oui_non",
-    metiers: ["restauration_commerciale", "traiteur", "poissonnerie"],
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
+    // Garde sa question : un poisson non assaini ajoute la fiche d'assainissement.
     id: "prep.poisson_cru_assaini",
     etape: 3,
-    texte: "Votre fournisseur vous livre-t-il ce poisson déjà assaini ?",
+    texte: "Votre fournisseur vous livre-t-il ce poisson cru déjà assaini ?",
     aide:
       "C'est le cas si l'étiquette ou le bon de livraison indique « traité par congélation », « assaini » " +
       "ou « apte à la consommation crue ». Répondez non si vous le congelez vous-même.",
     type: "oui_non",
-    metiers: ["restauration_commerciale", "traiteur", "poissonnerie"],
-    condition: { question: "prep.poisson_cru", egal: true },
+    metiers: POISSON_CRU,
+    condition: { question: "prep.activites", contient: "poisson_cru" },
     obligatoire: true,
   },
+
+  // ─── Étape 4 : vos équipements et votre nettoyage ───────────────────────
+  // Chaque « oui » crée une ligne générique dans le PMS (tableau HACCP,
+  // fiches de température, suivi des huiles) ; le client précise ensuite ses
+  // vrais appareils dans l'app.
   {
-    id: "prep.coquillages",
-    etape: 3,
-    texte: "Servez-vous ou vendez-vous des coquillages vivants ?",
-    aide: "Huîtres, moules, palourdes, coques, praires…",
+    id: "equipements.refrigerateur",
+    etape: 4,
+    texte: "Avez-vous un ou plusieurs réfrigérateurs, chambres froides ou vitrines réfrigérées ?",
     type: "oui_non",
-    metiers: ["restauration_commerciale", "traiteur", "poissonnerie"],
+    metiers: "tous",
     condition: TOUJOURS,
     obligatoire: true,
   },
   {
-    id: "prep.oeufs_crus",
-    etape: 3,
-    texte: "Préparez-vous des recettes à base d'œufs crus ?",
-    aide: "Mayonnaise maison, mousse au chocolat, tiramisu, crème anglaise peu cuite…",
+    id: "equipements.congelateur",
+    etape: 4,
+    texte: "Avez-vous un ou plusieurs congélateurs ?",
     type: "oui_non",
-    metiers: [...RESTAURATION, "boulangerie_patisserie", "glacier_chocolatier"],
+    metiers: "tous",
     condition: TOUJOURS,
     obligatoire: true,
   },
   {
-    id: "prep.legumes_crus",
-    etape: 3,
-    texte: "Préparez-vous des fruits ou des légumes servis crus ?",
-    aide: "Salades, crudités, garnitures de sandwichs, fruits frais découpés.",
+    id: "equipements.friteuse",
+    etape: 4,
+    texte: "Avez-vous une friteuse ?",
     type: "oui_non",
     metiers: [...RESTAURATION, "boulangerie_patisserie"],
     condition: TOUJOURS,
     obligatoire: true,
   },
   {
-    id: "prep.conserves",
-    etape: 3,
-    texte: "Ouvrez-vous des boîtes de conserve ?",
-    type: "oui_non",
-    metiers: RESTAURATION,
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.cuisson_avance",
-    etape: 3,
-    texte: "Refroidissez-vous des produits après cuisson pour les conserver au frais ?",
-    aide: "Sauces, fonds, plats cuisinés, crème pâtissière préparés à l'avance. Si oui, votre dossier contiendra la fiche de traçabilité du refroidissement rapide.",
-    type: "oui_non",
-    metiers: CUISSON_AVANCE,
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.remise_temperature",
-    etape: 3,
-    texte: "Réchauffez-vous des préparations froides pour les servir chaudes ?",
-    aide: "Vos propres préparations de la veille ou des plats achetés réfrigérés.",
-    type: "oui_non",
-    metiers: CUISSON_AVANCE,
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.maintien_chaud",
-    etape: 3,
-    texte: "Gardez-vous des plats au chaud avant de les servir ou de les vendre ?",
-    aide: "Bain-marie, vitrine chaude, rôtissoire, étuve.",
-    type: "oui_non",
-    metiers: CUISSON_AVANCE,
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.decongelation",
-    etape: 3,
-    texte: "Décongelez-vous des produits ?",
-    type: "oui_non",
-    metiers: CONGELATION,
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.congelation_maison",
-    etape: 3,
-    texte: "Congelez-vous vous-même des produits frais ou des préparations ?",
-    type: "oui_non",
-    metiers: CONGELATION,
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.glaces_maison",
-    etape: 3,
-    texte: "Fabriquez-vous vos glaces à partir d'un mélange que vous pasteurisez vous-même ?",
-    type: "oui_non",
-    metiers: ["glacier_chocolatier"],
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.lait_cru",
-    etape: 3,
-    texte: "Vendez-vous des fromages ou des produits au lait cru ?",
-    type: "oui_non",
-    metiers: ["cremerie_fromagerie", "epicerie_primeur"],
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.cave_affinage",
-    etape: 3,
-    texte: "Affinez-vous des fromages en cave ?",
-    type: "oui_non",
-    metiers: ["cremerie_fromagerie"],
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.decoupe",
-    etape: 3,
-    texte: "Coupez-vous ou tranchez-vous des produits à la demande ?",
-    aide: "Trancheuse à jambon, coupe de fromage, découpe de viande devant le client.",
-    type: "oui_non",
-    metiers: ["boucherie_charcuterie", "cremerie_fromagerie", "epicerie_primeur"],
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "prep.fruits_legumes_vrac",
-    etape: 3,
-    texte: "Vendez-vous des fruits et légumes frais en vrac ?",
-    type: "oui_non",
-    metiers: ["epicerie_primeur"],
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-
-  // ─── Étape 4 : vos équipements ──────────────────────────────────────────
-  {
-    id: "equipements.froids",
+    id: "nettoyage.zones_cochees",
     etape: 4,
-    texte: "Quels sont vos équipements froids ?",
-    aide:
-      "Ajoutez chaque réfrigérateur, congélateur, chambre froide ou vitrine, avec un nom qui " +
-      "permet de le reconnaître (« Frigo viandes », « Vitrine desserts ») et sa température de " +
-      "consigne (nous vous proposons la consigne réglementaire selon le type d'équipement). " +
-      "Chacun aura sa ligne dans votre tableau HACCP et sa colonne dans votre registre.",
-    type: "liste_equipements_froids",
-    metiers: "tous",
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "equipements.friteuses",
-    etape: 4,
-    texte: "Avez-vous une ou plusieurs friteuses ?",
-    aide: "Donnez un nom à chacune (« Friteuse frites », « Friteuse beignets »).",
-    type: "liste_friteuses",
-    metiers: [...RESTAURATION, "boulangerie_patisserie"],
-    condition: TOUJOURS,
-    obligatoire: false,
-  },
-
-  // ─── Étape 5 : votre nettoyage ──────────────────────────────────────────
-  {
-    id: "nettoyage.zones",
-    etape: 5,
-    texte: "Quelles sont les zones de votre établissement et les surfaces à nettoyer ?",
-    aide:
-      "Cochez les zones de votre établissement, puis, zone par zone, les surfaces à nettoyer et leur " +
-      "fréquence. Chaque zone aura son tableau dans le plan de nettoyage et sa fiche de traçabilité.",
-    type: "liste_zones",
+    texte: "Quelles zones faut-il nettoyer ?",
+    aide: "Votre plan de nettoyage reprend les surfaces habituelles de chaque zone cochée.",
+    type: "choix_multiple",
+    options: optionsZones(),
     metiers: "tous",
     condition: TOUJOURS,
     obligatoire: true,
   },
 
-  // ─── Étape 6 : votre personnel ──────────────────────────────────────────
-  {
-    id: "personnel.effectif",
-    etape: 6,
-    texte: "Combien de salariés avez-vous ?",
-    aide: "Indiquez 0 si vous travaillez seul.",
-    type: "nombre",
-    metiers: "tous",
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "personnel.formation_hygiene",
-    etape: 6,
-    texte: "Au moins une personne de l'établissement a-t-elle suivi une formation en hygiène alimentaire ?",
-    type: "oui_non",
-    metiers: "tous",
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-
-  {
-    id: "organisation.responsable_hygiene",
-    etape: 6,
-    texte: "Qui est le responsable de l'hygiène dans l'établissement ?",
-    aide: "Son nom ou sa fonction (« le gérant », « Julie Martin, cheffe de cuisine »). Il figurera sur la page de garde de votre PMS.",
-    type: "texte",
-    metiers: "tous",
-    condition: TOUJOURS,
-    obligatoire: false,
-  },
-  {
-    id: "organisation.nuisibles_prestataire",
-    etape: 6,
-    texte: "Une entreprise spécialisée passe-t-elle contre les nuisibles (rongeurs, insectes) ?",
-    aide: "Dératisation et désinsectisation sous contrat. Sans contrat, votre PMS décrit les contrôles à faire vous-même.",
-    type: "oui_non",
-    metiers: "tous",
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "organisation.nuisibles_societe",
-    etape: 6,
-    texte: "Nom de cette entreprise",
-    type: "texte",
-    metiers: "tous",
-    condition: { question: "organisation.nuisibles_prestataire", egal: true },
-    obligatoire: false,
-  },
-  {
-    id: "organisation.eau",
-    etape: 6,
-    texte: "D'où vient l'eau que vous utilisez ?",
-    type: "choix_unique",
-    options: [
-      { valeur: "reseau", libelle: "Réseau public (eau de la ville)" },
-      { valeur: "privee", libelle: "Puits, forage ou source privée" },
-    ],
-    metiers: "tous",
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-
-  // ─── Étape 8 : vos coordonnées ──────────────────────────────────────────
+  // ─── Étape 6 : vos coordonnées ──────────────────────────────────────────
   {
     id: "coordonnees.nom",
-    etape: 8,
+    etape: ETAPE_COORDONNEES,
     texte: "Nom de l'établissement",
     type: "texte",
     metiers: "tous",
@@ -349,27 +268,10 @@ export const QUESTIONS: Question[] = [
     obligatoire: true,
   },
   {
-    id: "coordonnees.adresse",
-    etape: 8,
-    texte: "Adresse",
-    type: "texte",
-    metiers: "tous",
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
-    id: "coordonnees.code_postal",
-    etape: 8,
-    texte: "Code postal",
-    type: "texte",
-    metiers: "tous",
-    condition: TOUJOURS,
-    obligatoire: true,
-  },
-  {
     id: "coordonnees.ville",
-    etape: 8,
+    etape: ETAPE_COORDONNEES,
     texte: "Ville",
+    aide: "Elle apparaîtra sur la page de garde et vos fiches.",
     type: "texte",
     metiers: "tous",
     condition: TOUJOURS,
@@ -377,7 +279,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "coordonnees.telephone",
-    etape: 8,
+    etape: ETAPE_COORDONNEES,
     texte: "Téléphone",
     aide: "Il apparaîtra sur vos documents et vos registres.",
     type: "texte",
@@ -387,7 +289,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "coordonnees.email",
-    etape: 8,
+    etape: ETAPE_COORDONNEES,
     texte: "Adresse e-mail",
     aide: "Nous vous y envoyons votre PMS.",
     type: "texte",
@@ -397,7 +299,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "coordonnees.consentement",
-    etape: 8,
+    etape: ETAPE_COORDONNEES,
     texte: "J'accepte que LockHACCP me contacte par e-mail ou par téléphone au sujet de mon PMS et de l'application.",
     type: "oui_non",
     metiers: "tous",

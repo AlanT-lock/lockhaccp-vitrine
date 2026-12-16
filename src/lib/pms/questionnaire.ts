@@ -2,24 +2,27 @@
 // contrôle de chaque étape, réponses pré-remplies selon le métier, brouillon
 // conservé dans le navigateur. Les données viennent de ./genere (copie du
 // référentiel validé, voir lockhaccp/scripts/pms/synchroniser_vitrine.ts).
+//
+// Référentiel 2026.5 (16/12/2026) : 6 étapes, une seule case à cocher pour les
+// préparations, trois questions oui/non pour les équipements et les zones à
+// nettoyer sur le même écran ; plus d'organisation ni d'adresse.
 import { questionsVisibles } from "./genere/moteur";
-import { QUESTIONS } from "./genere/questions";
-import { TYPES_EQUIPEMENTS_FROIDS } from "./genere/equipements";
-import { EQUIPEMENTS_PROPOSES } from "./genere/suggestions";
-import { zonesInitiales } from "./nettoyage";
+import { ETAPE_COORDONNEES, QUESTIONS } from "./genere/questions";
+import { cochesParDefaut } from "./genere/reponses";
 import type { ElementListe, MetierId, Question, Reponses } from "./genere/types";
 import { VERSION_REFERENTIEL } from "./genere/version";
 
 export const ETAPES = [
   { titre: "Votre métier", sousTitre: "Votre PMS sera entièrement adapté à votre activité." },
-  { titre: "Votre activité", sousTitre: "Services et façons de vendre." },
-  { titre: "Ce que vous préparez", sousTitre: "Pour n'inclure que les dangers qui vous concernent." },
-  { titre: "Vos équipements", sousTitre: "Chaque équipement froid aura sa ligne dans votre tableau HACCP." },
-  { titre: "Votre nettoyage", sousTitre: "Zone par zone, les surfaces à nettoyer et leur fréquence." },
-  { titre: "Votre organisation", sousTitre: "Personnel, responsable de l'hygiène, nuisibles et eau." },
+  { titre: "Votre activité", sousTitre: "Comment vos clients reçoivent vos produits." },
+  { titre: "Ce que vous préparez", sousTitre: "Les cases habituelles de votre métier sont déjà cochées : ajustez-les." },
+  { titre: "Équipements et nettoyage", sousTitre: "Votre tableau HACCP, vos fiches de température et votre plan de nettoyage." },
   { titre: "Récapitulatif", sousTitre: "Vérifiez ce que contiendra votre PMS." },
   { titre: "Vos coordonnées", sousTitre: "Ces informations apparaîtront sur la page de garde et vos fiches." },
 ] as const;
+
+export const ETAPE_RECAPITULATIF = 5;
+export { ETAPE_COORDONNEES };
 
 const CLE_BROUILLON = "lockhaccp-pms-brouillon";
 
@@ -28,21 +31,15 @@ export function questionsDeLEtape(etape: number, r: Reponses): Question[] {
   return questionsVisibles(QUESTIONS, r).filter((q) => q.etape === etape);
 }
 
+/** Réponses de départ : les cases habituelles du métier déjà cochées. */
 export function reponsesInitiales(metier: MetierId): Reponses {
-  const types = new Map(TYPES_EQUIPEMENTS_FROIDS.map((t) => [t.type, t]));
-  const froids: ElementListe[] = EQUIPEMENTS_PROPOSES[metier].map((e) => {
-    const t = types.get(e.type);
-    const el: ElementListe = { nom: e.nom, type: e.type, consigne_max: t?.consigneMax ?? 4 };
-    if (t?.consigneMin !== undefined) el.consigne_min = t.consigneMin;
-    return el;
-  });
-  return {
-    metier,
-    "activite.jours_ouverture": [],
-    "activite.modes_vente": [],
-    "equipements.froids": froids,
-    "nettoyage.zones": zonesInitiales(metier),
-  } as Reponses;
+  const r: Reponses = { metier, "activite.modes_vente": [] } as Reponses;
+  for (const q of QUESTIONS) {
+    if (q.type === "choix_multiple" && q.id !== "activite.modes_vente" && (q.metiers === "tous" || q.metiers.includes(metier))) {
+      r[q.id] = cochesParDefaut(q, metier);
+    }
+  }
+  return r;
 }
 
 /** Ne garde que les réponses aux questions encore posées. */
@@ -56,46 +53,15 @@ export function nettoyerReponses(r: Reponses): Reponses {
 // Mêmes bornes que la validation du serveur (lockhaccp/.../_shared/pms/validation.ts).
 const NOM_MAX = 80;
 const LISTE_MAX = 30;
-const FROIDS_MAX = 20;
-const FRITEUSES_MAX = 5;
-export const ZONES_MAX = 15;
-const SURFACES_MAX = 150;
-const USAGE_MAX = 80;
-const DILUTION_MAX = 40;
 
 const nomValide = (e: ElementListe) => typeof e.nom === "string" && e.nom.trim() !== "";
 const nomTropLong = (e: ElementListe) => String(e.nom).trim().length > NOM_MAX;
-const nombre = (x: unknown) => typeof x === "number" && Number.isFinite(x);
-const tropLong = (x: unknown, max: number) => typeof x === "string" && x.trim().length > max;
 
-function erreurListe(q: Question, liste: ElementListe[]): string | null {
+/** Listes encore demandées par les autres générateurs (plats de la carte…). */
+function erreurListe(liste: ElementListe[]): string | null {
   if (!liste.every(nomValide)) return "Donnez un nom à chaque élément.";
   if (liste.some(nomTropLong)) return `${NOM_MAX} caractères au plus par nom.`;
-  if (q.type === "liste_equipements_froids") {
-    if (liste.length > FROIDS_MAX) return `${FROIDS_MAX} équipements au plus.`;
-    if (!liste.every((e) => nombre(e.consigne_max))) return "Indiquez la consigne de chaque équipement.";
-    return null;
-  }
   if (liste.length > LISTE_MAX) return `${LISTE_MAX} éléments au plus.`;
-  if (q.type === "liste_friteuses" && liste.length > FRITEUSES_MAX) return `${FRITEUSES_MAX} friteuses au plus.`;
-  if (q.type === "liste_zones" && liste.length > ZONES_MAX) return `${ZONES_MAX} zones au plus.`;
-  if (q.type === "liste_zones") {
-    const surfaces = (z: ElementListe) => (Array.isArray(z.surfaces) ? (z.surfaces as ElementListe[]) : []);
-    if (!liste.every((z) => surfaces(z).length > 0 && surfaces(z).every(nomValide))) {
-      return "Chaque zone doit avoir au moins une surface nommée.";
-    }
-    if (liste.some((z) => surfaces(z).length > LISTE_MAX || surfaces(z).some(nomTropLong))) {
-      return `${LISTE_MAX} surfaces au plus par zone, ${NOM_MAX} caractères au plus par nom.`;
-    }
-    const total = liste.reduce((n, z) => n + surfaces(z).length, 0);
-    if (total > SURFACES_MAX) return `${SURFACES_MAX} surfaces au plus au total.`;
-  }
-  if (q.type === "liste_produits_entretien") {
-    if (liste.some((p) => tropLong(p.usage, USAGE_MAX))) return `Usage : ${USAGE_MAX} caractères au plus.`;
-    if (liste.some((p) => tropLong(p.dilution, DILUTION_MAX))) return `Dilution : ${DILUTION_MAX} caractères au plus.`;
-    const tempsKo = (t: unknown) => t !== undefined && !(Number.isInteger(t) && (t as number) >= 0 && (t as number) <= 1440);
-    if (liste.some((p) => tempsKo(p.temps_action_min))) return "Temps d'action : minutes entières, 1440 au plus.";
-  }
   return null;
 }
 
@@ -105,13 +71,14 @@ export function erreurQuestion(q: Question, v: unknown): string | null {
     if (!q.obligatoire) return null;
     if (q.type === "oui_non") return "Répondez par oui ou non.";
     if (q.type === "jours") return "Choisissez au moins un jour.";
+    if (q.id === "nettoyage.zones_cochees") return "Cochez au moins une zone.";
     if (q.type === "choix_multiple" || q.type === "choix_unique") return "Choisissez au moins une option.";
     if (q.type.startsWith("liste_")) return "Ajoutez au moins un élément.";
     return "Ce champ est obligatoire.";
   }
   if (q.type === "nombre" && !(Number.isInteger(v) && (v as number) >= 0)) return "Indiquez un nombre entier.";
   if (q.type === "texte" && String(v).trim().length > 200) return "200 caractères au plus.";
-  if (q.type.startsWith("liste_")) return erreurListe(q, v as ElementListe[]);
+  if (q.type.startsWith("liste_")) return erreurListe(v as ElementListe[]);
   return null;
 }
 
@@ -126,7 +93,7 @@ export function erreursEtape(etape: number, r: Reponses): Record<string, string>
     const e = erreurQuestion(q, r[q.id]);
     if (e) erreurs[q.id] = e;
   }
-  if (etape === 8) {
+  if (etape === ETAPE_COORDONNEES) {
     const email = String(r["coordonnees.email"] ?? "").trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erreurs["coordonnees.email"] = "Adresse e-mail invalide.";
     const tel = String(r["coordonnees.telephone"] ?? "").replace(/\D/g, "");
@@ -138,74 +105,9 @@ export function erreursEtape(etape: number, r: Reponses): Record<string, string>
   return erreurs;
 }
 
-/**
- * Écrans d'une étape. L'étape 5 (nettoyage) en compte plusieurs : le choix des
- * zones, une page par zone retenue, puis ses autres questions (produit).
- */
-export type Ecran = { type: "questions" } | { type: "zones" } | { type: "zone"; index: number };
-
-const ZONES = "nettoyage.zones";
-
-export function ecransEtape(etape: number, r: Reponses): Ecran[] {
-  if (etape !== 5) return [{ type: "questions" }];
-  const zones = Array.isArray(r[ZONES]) ? (r[ZONES] as ElementListe[]) : [];
-  const autres: Ecran[] = questionsDeLEcran(5, r).length > 0 ? [{ type: "questions" }] : [];
-  return [{ type: "zones" }, ...zones.map((_, index) => ({ type: "zone" as const, index })), ...autres];
-}
-
-/** Questions affichées sur un écran « questions » (les zones ont leurs propres écrans). */
-export function questionsDeLEcran(etape: number, r: Reponses): Question[] {
-  return questionsDeLEtape(etape, r).filter((q) => q.id !== ZONES);
-}
-
-/** Erreurs de l'écran courant (vide = on peut passer à l'écran suivant). */
-export function erreursEcran(etape: number, ecran: Ecran, r: Reponses): Record<string, string> {
-  const zones = Array.isArray(r[ZONES]) ? (r[ZONES] as ElementListe[]) : [];
-  if (ecran.type === "zones") {
-    if (zones.length === 0) return { [ZONES]: "Cochez au moins une zone." };
-    if (zones.length > ZONES_MAX) return { [ZONES]: `${ZONES_MAX} zones au plus : regroupez les petites zones.` };
-    if (zones.some((z) => !nomValide(z))) return { [ZONES]: "Donnez un nom à chaque zone." };
-    return {};
-  }
-  if (ecran.type === "zone") {
-    const z = zones[ecran.index];
-    if (!z) return {};
-    if (!nomValide(z)) return { [ZONES]: "Donnez un nom à cette zone." };
-    const surfaces = Array.isArray(z.surfaces) ? (z.surfaces as ElementListe[]) : [];
-    if (surfaces.length === 0) return { [ZONES]: "Cochez au moins une surface à nettoyer dans cette zone." };
-    const q = QUESTIONS.find((x) => x.id === ZONES)!;
-    const e = erreurListe(q, [z]);
-    return e ? { [ZONES]: e } : {};
-  }
-  const { [ZONES]: _zones, ...autres } = erreursEtape(etape, r);
-  return autres;
-}
-
 /** Valeur à enregistrer pour une saisie de texte : un texte facultatif effacé devient « pas de réponse ». */
 export function valeurSaisie(q: Question, texte: string): string | undefined {
   return !q.obligatoire && texte.trim() === "" ? undefined : texte;
-}
-
-/** Premier écran incomplet de tout le questionnaire (contrôle final avant l'envoi), ou null. */
-export function premierEcranEnErreur(r: Reponses): { etape: number; ecran: number } | null {
-  for (let etape = 1; etape <= ETAPES.length; etape++) {
-    const ecrans = ecransEtape(etape, r);
-    const i = ecrans.findIndex((e) => Object.keys(erreursEcran(etape, e, r)).length > 0);
-    if (i !== -1) return { etape, ecran: i };
-    if (Object.keys(erreursEtape(etape, r)).length > 0) return { etape, ecran: 0 };
-  }
-  return null;
-}
-
-/** Écran de l'étape où s'affichent les erreurs (identifiants de questions) renvoyées par le serveur. */
-export function ecranDesErreurs(etape: number, ids: string[], r: Reponses): number {
-  const ecrans = ecransEtape(etape, r);
-  if (ids.includes(ZONES)) {
-    const i = ecrans.findIndex((e) => e.type !== "questions" && Object.keys(erreursEcran(etape, e, r)).length > 0);
-    return Math.max(0, i);
-  }
-  const i = ecrans.findIndex((e) => e.type === "questions" && questionsDeLEcran(etape, r).some((q) => ids.includes(q.id)));
-  return Math.max(0, i);
 }
 
 /** Première étape encore incomplète (contrôle final avant l'envoi), ou null. */
@@ -235,8 +137,12 @@ export function repartirErreursServeur(erreurs: string[]): { etape: number | nul
   return { etape, erreurs: rangees };
 }
 
-/** Versions dont les brouillons restent utilisables (même format de réponses). */
-const VERSIONS_REPRISES = ["2026.1", "2026.2", "2026.3"];
+/**
+ * Versions dont les brouillons restent utilisables (même format de réponses).
+ * Aucune depuis 2026.5 : le questionnaire a changé de forme, un brouillon plus
+ * ancien est oublié et le visiteur repart de zéro, sans message d'erreur.
+ */
+const VERSIONS_REPRISES: string[] = [];
 
 export function sauverBrouillon(reponses: Reponses, etape: number): void {
   try {
@@ -252,10 +158,14 @@ export function lireBrouillon(): { reponses: Reponses; etape: number } | null {
     if (!brut) return null;
     const b = JSON.parse(brut);
     if (!b || !b.reponses?.metier) return null;
-    if (b.version === VERSION_REFERENTIEL) return { reponses: b.reponses, etape: b.etape };
+    if (b.version === VERSION_REFERENTIEL) {
+      const etape = Number.isInteger(b.etape) ? Math.min(Math.max(1, b.etape), ETAPES.length) : 1;
+      return { reponses: b.reponses, etape };
+    }
     // Versions compatibles : on garde les réponses aux questions encore posées
     // (les nouvelles seront demandées au contrôle final). Autres : on repart de zéro.
     if (VERSIONS_REPRISES.includes(b.version)) return { reponses: nettoyerReponses(b.reponses), etape: b.etape };
+    effacerBrouillon();
     return null;
   } catch {
     return null;

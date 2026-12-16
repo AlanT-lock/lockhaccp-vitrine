@@ -68,10 +68,20 @@ export interface Question {
   /** Exemple affiché dans un champ de texte vide. */
   exemple?: string;
   type: TypeQuestion;
-  options?: { valeur: string; libelle: string }[];
+  options?: OptionQuestion[];
   metiers: MetierId[] | "tous";
   condition: Condition;
   obligatoire: boolean;
+}
+
+/** Choix proposé par une question à choix (unique ou multiple). */
+export interface OptionQuestion {
+  valeur: string;
+  libelle: string;
+  /** Métiers à qui l'option est proposée (toutes les options par défaut). */
+  metiers?: MetierId[];
+  /** Métiers pour qui la case est cochée d'avance (cases à cocher). */
+  cochee?: MetierId[];
 }
 
 interface ElementBase {

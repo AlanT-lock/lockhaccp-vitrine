@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { ErreurPms, obtenirApercu, type Resume } from "@/lib/pms/api";
-import { ETAPES } from "@/lib/pms/questionnaire";
+import { ETAPE_RECAPITULATIF, ETAPES } from "@/lib/pms/questionnaire";
 import type { Reponses } from "@/lib/pms/genere/types";
 
 export function Recapitulatif(props: { reponses: Reponses; allerA: (etape: number) => void }) {
@@ -34,7 +34,7 @@ export function Recapitulatif(props: { reponses: Reponses; allerA: (etape: numbe
         )}
       </div>
       <ul className="divide-y divide-border rounded-xl border border-border">
-        {ETAPES.slice(1, 6).map((e, i) => (
+        {ETAPES.slice(1, ETAPE_RECAPITULATIF - 1).map((e, i) => (
           <li key={e.titre} className="flex items-center justify-between px-4 py-3">
             <span>{e.titre}</span>
             <button type="button" className="text-sm font-medium text-primary" onClick={() => props.allerA(i + 2)}>Modifier</button>
