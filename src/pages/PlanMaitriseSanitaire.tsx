@@ -74,7 +74,7 @@ const COMPARATIF: { critere: string; generique: Cellule; payant: Cellule; lockha
     payant: "Oui",
     lockhaccp: { texte: "Une par équipement, friteuse et zone", fort: true },
   },
-  { critere: "Délai", generique: "Immédiat", payant: "Immédiat à quelques jours", lockhaccp: "10 minutes" },
+  { critere: "Délai", generique: "Immédiat", payant: "Immédiat à quelques jours", lockhaccp: "Moins de 3 minutes" },
   {
     critere: "Registres tenus sur téléphone",
     generique: "Non",
@@ -146,7 +146,7 @@ const PlanMaitriseSanitaire = () => {
   <div className={`min-h-screen ${enCours && !resultat ? "bg-background" : ""}`}>
     <Seo
       title="Plan de Maîtrise Sanitaire (PMS) gratuit"
-      description="Créez gratuitement votre Plan de Maîtrise Sanitaire : tableau des CCP, plan de nettoyage, procédures et fiches de traçabilité. Dossier PDF en 10 minutes."
+      description="Créez gratuitement votre Plan de Maîtrise Sanitaire : tableau des CCP, plan de nettoyage, procédures, fiches de traçabilité. Dossier PDF en moins de 3 minutes."
       path="/plan-de-maitrise-sanitaire"
       jsonLd={faqJsonLd(FAQ_PMS)}
     />
@@ -184,7 +184,7 @@ const PlanMaitriseSanitaire = () => {
                 <BoutonGenerateur />
               </div>
               <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/80">
-                {["Environ 10 minutes", "Dossier PDF par e-mail", "Sans carte bancaire"].map((t) => (
+                {["Moins de 3 minutes", "Dossier PDF par e-mail", "Sans carte bancaire"].map((t) => (
                   <li key={t} className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-primary" aria-hidden="true" />
                     {t}
@@ -546,7 +546,7 @@ const PlanMaitriseSanitaire = () => {
                 Dix minutes de questions, un dossier complet dans votre boîte e-mail.
               </p>
               <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/85 lg:justify-start">
-                {["Environ 10 minutes", "Dossier PDF par e-mail", "Sans carte bancaire"].map((t) => (
+                {["Moins de 3 minutes", "Dossier PDF par e-mail", "Sans carte bancaire"].map((t) => (
                   <li key={t} className="flex items-center gap-1.5">
                     <Check className="h-4 w-4 text-secondary" strokeWidth={3} />
                     {t}

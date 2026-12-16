@@ -80,7 +80,7 @@ const FAQS: FaqItem[] = [
   {
     question: "Le PMS est-il gratuit ?",
     answer:
-      "Oui, le générateur de PMS de LockHACCP est gratuit. Vous répondez à un questionnaire d'environ 10 minutes et vous recevez un dossier adapté à votre établissement : tableau HACCP, plan de nettoyage, procédures et fiches de traçabilité, prêts à imprimer.",
+      "Oui, le générateur de PMS de LockHACCP est gratuit. Vous répondez à un questionnaire de moins de 3 minutes et vous recevez un dossier adapté à votre établissement : tableau HACCP, plan de nettoyage, procédures et fiches de traçabilité, prêts à imprimer.",
   },
   {
     question: "Faut-il l'application pour utiliser le PMS ?",
@@ -515,7 +515,7 @@ const ApplicationPms = () => {
                 <h2 className={TITRE_H2}>Commencez par votre PMS gratuit</h2>
                 <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted-foreground">
                   <p>
-                    Répondez à un questionnaire d'environ 10 minutes : vous recevez un PMS personnalisé à votre
+                    Répondez à un questionnaire de moins de 3 minutes : vous recevez un PMS personnalisé à votre
                     établissement, avec tableau HACCP, plan de nettoyage, procédures et fiches de traçabilité,
                     prêts à imprimer. Réalisé avec l'expertise de SF FORMATION, organisme de formation à l'hygiène
                     alimentaire.

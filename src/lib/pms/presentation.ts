@@ -184,7 +184,7 @@ export const FAQ_PMS = [
   {
     question: "Combien de temps faut-il pour le créer ?",
     answer:
-      "Environ 10 minutes. Le questionnaire porte sur votre métier, vos préparations, vos équipements froids, vos friteuses et vos zones de nettoyage. Le dossier arrive ensuite par e-mail.",
+      "Moins de 3 minutes. Le questionnaire porte sur votre métier, ce que vous préparez, vos équipements froids et vos zones de nettoyage, avec les cases de votre métier déjà cochées. Le dossier arrive ensuite par e-mail.",
   },
   {
     question: "Mon activité n'est pas un restaurant, le PMS est-il adapté ?",

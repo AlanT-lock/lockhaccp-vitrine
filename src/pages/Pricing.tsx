@@ -75,7 +75,7 @@ const DIFFERENCES = [
     icon: FileText,
     titre: "Votre PMS gratuit, qui configure l'application",
     texte:
-      "Répondez au questionnaire en 10 minutes et recevez votre Plan de Maîtrise Sanitaire complet. À l'inscription, LockHACCP reprend vos réponses : frigos et congélateurs avec leurs températures, friteuses, zones et surfaces à nettoyer sont déjà en place.",
+      "Répondez au questionnaire en moins de 3 minutes et recevez votre Plan de Maîtrise Sanitaire complet. À l'inscription avec la même adresse e-mail, LockHACCP reprend votre métier et vos zones de nettoyage pour préparer vos checklists.",
     lien: { to: "/plan-de-maitrise-sanitaire", libelle: "Créer mon PMS gratuit" },
   },
   {
@@ -645,7 +645,7 @@ const Pricing = () => {
           items={[
             { to: "/", label: "Le logiciel HACCP pour restaurateurs", description: "Toutes les fonctionnalités de LockHACCP." },
             { to: "/blog/methode-haccp-guide-complet", label: "Les 7 principes HACCP", description: "La méthode expliquée avec des exemples de cuisine." },
-            { to: "/plan-de-maitrise-sanitaire", label: "Plan de Maîtrise Sanitaire gratuit", description: "Votre dossier PMS en 10 minutes." },
+            { to: "/plan-de-maitrise-sanitaire", label: "Plan de Maîtrise Sanitaire gratuit", description: "Votre dossier PMS en moins de 3 minutes." },
           ]}
         />
       </main>

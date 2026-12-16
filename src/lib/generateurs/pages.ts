@@ -21,7 +21,7 @@ export const PAGES_GENERATEURS: PageGenerateur[] = [
     description: "Tableau HACCP, plan de nettoyage et fiches de traçabilité adaptés à votre métier.",
     chemin: "/plan-de-maitrise-sanitaire",
     action: "Créer mon PMS",
-    duree: "Environ 10 minutes",
+    duree: "Moins de 3 minutes",
     pourQui: "Tout établissement qui manipule des denrées",
     recu: ["Tableau HACCP et points critiques", "Plan de nettoyage", "Procédures et fiches de traçabilité", "Un PDF complet à imprimer, avec sommaire"],
   },

@@ -19,7 +19,7 @@ interface Contenu {
 const CONTENUS: Record<EncartBlog, Contenu> = {
   pms: {
     titre: "Votre PMS prêt à imprimer, adapté à votre établissement",
-    texte: "Tableau des CCP, plan de nettoyage, procédures et fiches de traçabilité. Gratuit, en 10 minutes.",
+    texte: "Tableau des CCP, plan de nettoyage, procédures et fiches de traçabilité. Gratuit, en moins de 3 minutes.",
     action: "Créer mon PMS gratuitement",
     lien: "/plan-de-maitrise-sanitaire",
     image: { src: tableauCcp, largeur: 600, hauteur: 424 },
