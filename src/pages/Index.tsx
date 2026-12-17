@@ -8,7 +8,7 @@ import { GrilleModules } from "@/components/accueil/GrilleModules";
 import Footer from "@/components/Footer";
 import { Seo } from "@/components/Seo";
 import { faqJsonLd, organizationJsonLd, softwareAppJsonLd, websiteJsonLd } from "@/lib/seo-jsonld";
-import { getActivePricing, formatPriceEUR, type PricingGrid } from "@/lib/launch";
+import { getActivePricing, formatPrixHT, type PricingGrid } from "@/lib/launch";
 import { mensuelEquivalent } from "@/lib/tarifs-affichage";
 import { ObligationsSection } from "@/components/ObligationsSection";
 import { ComparatifPapier } from "@/components/accueil/ComparatifPapier";
@@ -24,8 +24,8 @@ const COMPARATIF = [
 
 /** Prix affichés : l'équivalent mensuel du paiement annuel en avant, le prix au mois ensuite. */
 function faqAccueil(p: PricingGrid): FaqItem[] {
-  const principal = formatPriceEUR(mensuelEquivalent(p.mainYearly));
-  const supplementaire = formatPriceEUR(mensuelEquivalent(p.extraYearly));
+  const principal = formatPrixHT(mensuelEquivalent(p.mainYearly));
+  const supplementaire = formatPrixHT(mensuelEquivalent(p.extraYearly));
   return [
     {
       question: "Qu'est-ce qu'un logiciel HACCP ?",
@@ -39,7 +39,7 @@ function faqAccueil(p: PricingGrid): FaqItem[] {
     },
     {
       question: "Combien coûte LockHACCP ?",
-      answer: `${principal}/mois par établissement en paiement annuel (${formatPriceEUR(p.mainYearly)} par an), toutes fonctionnalités incluses, ou ${formatPriceEUR(p.mainMonthly)} au mois. Chaque établissement supplémentaire : ${supplementaire}/mois en annuel, ou ${formatPriceEUR(p.extraMonthly)} au mois. L'abonnement est sans engagement et se résilie depuis l'application.`,
+      answer: `${principal}/mois par établissement en paiement annuel (${formatPrixHT(p.mainYearly)} par an), toutes fonctionnalités incluses, ou ${formatPrixHT(p.mainMonthly)} au mois. Chaque établissement supplémentaire : ${supplementaire}/mois en annuel, ou ${formatPrixHT(p.extraMonthly)} au mois. L'abonnement est sans engagement et se résilie depuis l'application.`,
     },
     {
       question: "Un logiciel HACCP remplace-t-il le Plan de Maîtrise Sanitaire ?",
@@ -65,7 +65,7 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <Seo
-        title={`Logiciel HACCP pour restaurateurs dès ${formatPriceEUR(mensuelEquivalent(pricing.mainYearly))}/mois`}
+        title={`Logiciel HACCP pour restaurateurs dès ${formatPrixHT(mensuelEquivalent(pricing.mainYearly))}/mois`}
         description="Logiciel HACCP pour restaurateurs : relevés de température, traçabilité, plan de nettoyage, étiquettes, sur téléphone. Essai gratuit 14 jours sans engagement."
         path="/"
         jsonLd={[organizationJsonLd, websiteJsonLd, softwareAppJsonLd(maintenant), faqJsonLd(faq)]}

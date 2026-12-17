@@ -86,8 +86,16 @@ export function prixApresRemiseDemo(prix: number): number {
   return Math.round(prix * (1 - REMISE_DEMO_POURCENT / 100));
 }
 
-/** Tous les prix sont TTC : LockHACCP n'est pas assujetti à la TVA. */
-export const MENTION_TVA = "TVA non applicable, art. 293 B du CGI";
+/**
+ * Tous les prix du site sont affichés hors taxes (décision du 17/12/2026, clients
+ * professionnels qui récupèrent la TVA). Mention à reprendre sous chaque grille de prix.
+ */
+export const MENTION_TVA = "Prix hors taxes (HT), TVA en sus au taux en vigueur";
+
+/** « 24,90€ HT » : un montant suivi de la mention HT. */
+export function formatPrixHT(amount: number): string {
+  return `${formatPriceEUR(amount)} HT`;
+}
 
 /** L'offre de lancement court-elle encore à l'instant `now` ? */
 export function isLaunchOfferActive(now: Date = new Date()): boolean {

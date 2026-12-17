@@ -9,6 +9,7 @@ import {
   type Atout,
 } from "@/components/fonctionnalite/PageFonctionnalite";
 import { VIDEOS_APP } from "@/lib/videos-app";
+import { EncartPrixMateriel } from "@/components/materiel/OffreMateriel";
 
 const ATOUTS: Atout[] = [
   { icone: Bell, titre: "Rappel chaque matin", texte: "Une notification vous rappelle les relevés du jour, selon vos jours d'ouverture et vos services." },
@@ -120,6 +121,11 @@ const FeatureTemperature = () => (
         "Accès pour chaque membre de l'équipe",
       ]}
       visuel={<CarteEcart />}
+    />
+    <EncartPrixMateriel
+      id="kit-capteurs"
+      titre="Et pour ne plus faire les relevés à la main ?"
+      texte="Des capteurs connectés mesurent vos frigos toutes les 10 minutes, écrivent les relevés dans le registre et vous préviennent la nuit en cas de panne."
     />
   </PageFonctionnalite>
 );

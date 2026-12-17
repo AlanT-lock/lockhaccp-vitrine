@@ -14,6 +14,7 @@ const LIENS = {
     { label: "Application HACCP et PMS", href: "/application-pms" },
     { label: "Tarifs", href: "/tarifs" },
     { label: "Capteurs connectés", href: "/capteurs-connectes" },
+    { label: "Matériel : étiqueteuse, tablette, capteurs", href: "/materiel" },
     { label: "Plusieurs établissements", href: "/contact-entreprise" },
   ],
   outils: [

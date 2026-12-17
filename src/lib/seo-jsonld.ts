@@ -63,7 +63,7 @@ export function softwareAppJsonLd(now: Date = new Date()): Record<string, unknow
     description:
       "Logiciel HACCP pour restaurants : relevés de température, traçabilité, plan de nettoyage, étiquettes de production.",
     publisher: { "@id": ID_ORGANISATION },
-    // Prix TTC (franchise en base de TVA). Abonnement mensuel par établissement. Pendant l'offre de lancement, la date de fin est
+    // Prix HT (valueAddedTaxIncluded: false). Abonnement mensuel par établissement. Pendant l'offre de lancement, la date de fin est
     // annoncée (priceValidUntil) ; aucune note (aggregateRating) tant qu'il n'y a pas de vrais avis.
     offers: [
       {
@@ -76,6 +76,7 @@ export function softwareAppJsonLd(now: Date = new Date()): Record<string, unknow
           price: pricing.mainMonthly.toFixed(2),
           priceCurrency: "EUR",
           unitCode: "MON",
+          valueAddedTaxIncluded: false,
           referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
         },
         url: `${SITE}/tarifs`,
@@ -95,6 +96,7 @@ export function softwareAppJsonLd(now: Date = new Date()): Record<string, unknow
           price: PRO_PRICING.mainMonthly.toFixed(2),
           priceCurrency: "EUR",
           unitCode: "MON",
+          valueAddedTaxIncluded: false,
           referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
         },
         url: `${SITE}/tarifs`,

@@ -3,6 +3,12 @@
 // ceux des articles du blog (relus et sourcés) ; ne rien ajouter sans source.
 import type { FaqItem } from "@/components/FaqSection";
 import type { LigneComparatif, Point, Source } from "@/components/SectionsContenu";
+import { ENGAGEMENT_LOCATION_MOIS, REMISE_LOCATION_ANNUELLE_POURCENT, equipement, loyerAnnuel } from "@/lib/materiel";
+
+const ETIQUETEUSE = equipement("etiqueteuse");
+const ETIQUETEUSE_PAR_AN = loyerAnnuel(ETIQUETEUSE.location);
+/** 14.9 -> "14,90" */
+const prixFr = (n: number) => n.toFixed(2).replace(".", ",");
 import { SOURCES } from "@/lib/sources-reglementaires";
 
 export interface ContenuFonctionnalite {
@@ -404,7 +410,7 @@ export const CONTENUS: Record<IdFonctionnalite, ContenuFonctionnalite> = {
         },
         {
           question: "Quelle étiqueteuse DLC choisir ?",
-          answer: "Une étiqueteuse Brother, Zebra ou Epson connectée au réseau : l'impression part directement de l'application, depuis un téléphone ou une tablette. Si vous ne voulez pas acheter de matériel, une étiqueteuse professionnelle est proposée en location.",
+          answer: `Une étiqueteuse Brother, Zebra ou Epson connectée au réseau : l'impression part directement de l'application, depuis un téléphone ou une tablette. Si vous n'en avez pas, LockHACCP propose une étiqueteuse Wi-Fi prête à l'emploi, avec 2 rouleaux offerts : ${ETIQUETEUSE.achat} € HT à l'achat, ou en location ${ETIQUETEUSE_PAR_AN} € HT par an (${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise) ou ${prixFr(ETIQUETEUSE.location)} € HT par mois.`,
         },
         {
           question: "Quels formats d'étiquettes sont disponibles ?",
@@ -416,7 +422,7 @@ export const CONTENUS: Record<IdFonctionnalite, ContenuFonctionnalite> = {
         },
         {
           question: "Puis-je louer une étiqueteuse ?",
-          answer: "Oui, une étiqueteuse professionnelle est proposée en location, en option de l'abonnement, sans achat de matériel.",
+          answer: `Oui : ${ETIQUETEUSE_PAR_AN} € HT par an en payant à l'année (${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise), ou ${prixFr(ETIQUETEUSE.location)} € HT par mois, ajoutés à votre abonnement, avec un engagement de ${ENGAGEMENT_LOCATION_MOIS} mois. En cas de panne, nous la remplaçons. Elle existe aussi à l'achat (${ETIQUETEUSE.achat} € HT) et en pack avec la tablette ou les capteurs.`,
         },
       ],
     },

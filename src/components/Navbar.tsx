@@ -41,6 +41,7 @@ const Navbar = () => {
 
   const navLinks = [
     { label: "Ressources", href: "/blog" },
+    { label: "Matériel", href: "/materiel" },
     { label: "Tarifs", href: "/tarifs" },
     { label: "Contact", href: "/contact" },
   ];

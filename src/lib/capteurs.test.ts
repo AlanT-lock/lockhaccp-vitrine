@@ -1,53 +1,66 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAPTEURS_EN_VENTE,
   FAQ_CAPTEURS,
+  KIT_CAPTEURS,
+  LOYER_CAPTEUR,
   PRIX_CAPTEUR,
   PRIX_PASSERELLE,
   POINTS_CAPTEURS,
-  prixKit,
+  COMPARAISON_CAPTEURS,
+  prixCapteurs,
   capteursProductJsonLd,
   lienCommandeCapteurs,
 } from "./capteurs";
 import { PAGES_FIXES } from "./pages";
 
-const offre = (enVente: boolean) =>
-  capteursProductJsonLd(enVente).offers as { price: string; availability: string; priceSpecification?: unknown };
+const offre = (enLigne: boolean) =>
+  capteursProductJsonLd(enLigne).offers as {
+    price: string;
+    availability: string;
+    priceSpecification: { valueAddedTaxIncluded: boolean };
+  };
 
 describe("capteurs connectés", () => {
-  it("kit en paiement unique : passerelle 200 €, 60 € par capteur (comme l'app et Stripe)", () => {
-    expect(PRIX_PASSERELLE).toBe(200);
-    expect(PRIX_CAPTEUR).toBe(60);
-    expect(prixKit(3)).toBe(380);
-    expect(prixKit(2, false)).toBe(120);
+  it("grille HT du 14/12/2026 : kit 357 € ou 19,90 €/mois, capteur 79 € ou 4,90 €/mois, passerelle 199 €", () => {
+    expect(KIT_CAPTEURS.achat).toBe(357);
+    expect(KIT_CAPTEURS.location).toBe(19.9);
+    expect(PRIX_CAPTEUR).toBe(79);
+    expect(LOYER_CAPTEUR).toBe(4.9);
+    expect(PRIX_PASSERELLE).toBe(199);
+    // Le kit vaut exactement la passerelle et ses 2 capteurs.
+    expect(PRIX_PASSERELLE + 2 * PRIX_CAPTEUR).toBe(KIT_CAPTEURS.achat);
   });
-  it("plus aucune trace du modèle de location (mensuel, renvoi, passerelle incluse)", () => {
-    const tout = JSON.stringify([POINTS_CAPTEURS, FAQ_CAPTEURS]);
-    for (const mot of ["par mois", "renvoyez", "notre propriété", "Passerelle incluse", "résilier"]) expect(tout).not.toContain(mot);
+  it("prix pour n capteurs : le kit en compte 2", () => {
+    expect(prixCapteurs(2, "achat")).toBe(357);
+    expect(prixCapteurs(4, "achat")).toBe(515);
+    expect(prixCapteurs(4, "location")).toBe(29.7);
+    expect(prixCapteurs(1, "achat")).toBe(357);
   });
-  it("en vente depuis la création des prix Stripe (28/10/2026)", () => {
-    expect(CAPTEURS_EN_VENTE).toBe(true);
+  it("plus aucune trace des anciens prix TTC (200 €, 60 €, TVA non applicable)", () => {
+    const tout = JSON.stringify([POINTS_CAPTEURS, FAQ_CAPTEURS.map((f) => f.answer), COMPARAISON_CAPTEURS]);
+    for (const mot of ["200€", "60€", "293 B", "TTC", "prix nets"]) expect(tout).not.toContain(mot);
+    expect(tout).toContain("HT");
   });
-  it("hors vente : le bouton mène au formulaire de contact", () => {
+  it("tant que la commande en ligne n'est pas ouverte : demande de devis préremplie", () => {
     const lien = lienCommandeCapteurs(false);
-    expect(lien.href).toBe("/contact?sujet=capteurs#formulaire");
+    expect(lien.href).toBe("/contact?sujet=materiel&choix=kit-capteurs#formulaire");
     expect(lien.externe).toBe(false);
-    expect(lien.libelle).toMatch(/Bientôt disponible/);
+    expect(lien.libelle).toBe("Demander un devis");
   });
-  it("en vente : le bouton mène à l'application", () => {
+  it("commande en ligne ouverte : le bouton mène à l'application", () => {
     const lien = lienCommandeCapteurs(true);
     expect(lien.externe).toBe(true);
     expect(lien.href).toMatch(/^https:\/\//);
   });
-  it("données structurées : prix unique du capteur, précommande tant que pas en vente", () => {
-    expect(offre(false).price).toBe("60.00");
+  it("données structurées : prix HT du kit, précommande tant que la commande en ligne est fermée", () => {
+    expect(offre(false).price).toBe("357.00");
+    expect(offre(false).priceSpecification.valueAddedTaxIncluded).toBe(false);
     expect(offre(false).availability).toBe("https://schema.org/PreOrder");
     expect(offre(true).availability).toBe("https://schema.org/InStock");
-    expect(offre(false).priceSpecification).toBeUndefined();
   });
-  it("FAQ : internet, piles, abonnement, matériel", () => {
+  it("FAQ : internet, piles, prix, matériel", () => {
     const q = FAQ_CAPTEURS.map((f) => f.question).join(" ");
-    for (const mot of ["internet", "piles", "abonnement", "matériel"]) expect(q).toContain(mot);
+    for (const mot of ["internet", "piles", "coûtent", "matériel"]) expect(q).toContain(mot);
   });
   it("aucun tiret long dans les textes", () => {
     expect(JSON.stringify(FAQ_CAPTEURS)).not.toContain("—");

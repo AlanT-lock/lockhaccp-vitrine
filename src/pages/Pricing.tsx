@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useMaintenant } from "@/hooks/useMaintenant";
 import { useState } from "react";
-import { Check, ArrowRight, Printer, Tablet, ShieldCheck, ScanLine, Bell, CalendarClock, Radio, FileText, GraduationCap, BadgeEuro } from "lucide-react";
+import { Check, ArrowRight, ShieldCheck, ScanLine, Bell, CalendarClock, Radio, FileText, GraduationCap, BadgeEuro, Package } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Link } from "react-router-dom";
@@ -11,7 +11,7 @@ import { SIGNUP_URL } from "@/lib/links";
 import { FaqSection } from "@/components/FaqSection";
 import { TrustBadges } from "@/components/TrustBadges";
 import CTASection from "@/components/CTASection";
-import { Accent, ListeCoches, Surtitre, TITRE_H2 } from "@/components/design/elements";
+import { Accent, Surtitre, TITRE_H2 } from "@/components/design/elements";
 import { EcranVideo, Telephone3D } from "@/components/accueil/Telephone3D";
 import { VIDEOS_APP } from "@/lib/videos-app";
 import { SectionReglementation } from "@/components/SectionsContenu";
@@ -32,13 +32,26 @@ import {
   type PricingGrid,
 } from "@/lib/launch";
 import {
-  CAPTEURS_EN_VENTE,
+  CAPTEURS_DANS_KIT,
   CHEMIN_CAPTEURS,
+  KIT_CAPTEURS,
+  KIT_CAPTEURS_ANNUEL,
+  CAPTEUR_ANNUEL,
+  LOYER_CAPTEUR,
   POINTS_CAPTEURS,
   PRIX_CAPTEUR,
-  PRIX_PASSERELLE,
   lienCommandeCapteurs,
 } from "@/lib/capteurs";
+import {
+  CHEMIN_MATERIEL,
+  ENGAGEMENT_LOCATION_MOIS,
+  MARCHE_TOUT_COMPRIS,
+  REMISE_LOCATION_ANNUELLE_POURCENT,
+  equipement,
+  exempleToutCompris,
+  loyer,
+} from "@/lib/materiel";
+import { GrilleMateriel } from "@/components/materiel/OffreMateriel";
 import { economieAnnuelle, mensuelEquivalent, type Facturation } from "@/lib/tarifs-affichage";
 
 const MAIN_FEATURES = [
@@ -86,16 +99,16 @@ const DIFFERENCES = [
     lien: { to: "/auteur/alan-touati", libelle: "Qui sommes-nous" },
   },
   {
-    icon: Radio,
-    titre: "Des capteurs achetés, pas loués",
-    texte: `Passerelle ${formatPriceEUR(PRIX_PASSERELLE)} et ${formatPriceEUR(PRIX_CAPTEUR)} par capteur, payés une seule fois, livraison comprise. Pas d'abonnement capteurs : le matériel vous appartient.`,
-    lien: { to: CHEMIN_CAPTEURS, libelle: "Voir les capteurs" },
+    icon: Package,
+    titre: "Le matériel, à l'achat ou en location",
+    texte: `Étiqueteuse, tablette de cuisine et capteurs connectés, au prix affiché : ${formatPriceEUR(equipement("etiqueteuse").achat)} HT l'étiqueteuse, ou ${formatPriceEUR(loyer(equipement("etiqueteuse").location, "annuel").parMois)} HT/mois en location payée à l'année (${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise). Livraison comprise, sans frais de mise en service.`,
+    lien: { to: CHEMIN_MATERIEL, libelle: "Voir le matériel et les packs" },
   },
   {
     icon: BadgeEuro,
     titre: "Aucun frais caché",
     texte:
-      "Pas de frais de mise en service, pas d'engagement, toutes les fonctionnalités dès la première offre. Prix nets : il n'y a rien à ajouter.",
+      "Pas de frais de mise en service, pas d'engagement sur l'abonnement, toutes les fonctionnalités dès la première offre. Tous nos prix sont affichés hors taxes, comme chez nos confrères : vous comparez à périmètre égal.",
     lien: null,
   },
 ];
@@ -149,19 +162,19 @@ const PricingGridCard = ({ pricing, title, badgeLabel, note, highlighted, showCt
             <span className={`font-heading text-5xl font-extrabold tracking-tight ${highlighted ? "text-white" : "text-foreground"}`}>
               {formatPriceEUR(prixPrincipal)}
             </span>
-            <span className={`text-sm ${doux}`}>/mois TTC</span>
+            <span className={`text-sm ${doux}`}>HT /mois</span>
           </p>
           <p className={`mt-1 text-sm ${doux}`}>
             {annuel
-              ? `soit ${formatPriceEUR(pricing.mainYearly)} par an`
-              : `ou ${formatPriceEUR(mensuelEquivalent(pricing.mainYearly))}/mois en annuel`}
+              ? `soit ${formatPriceEUR(pricing.mainYearly)} HT par an`
+              : `ou ${formatPriceEUR(mensuelEquivalent(pricing.mainYearly))} HT/mois en annuel`}
           </p>
         </div>
 
         <div className={`mt-5 flex items-center justify-between gap-4 rounded-2xl px-4 py-3 text-sm ${highlighted ? "bg-white/10" : "bg-[hsl(220_33%_97%)]"}`}>
           <span className={doux}>Établissement supplémentaire</span>
           <span className="text-right">
-            <span className={`font-bold ${highlighted ? "text-white" : "text-foreground"}`}>{formatPriceEUR(prixSupplementaire)}/mois</span>
+            <span className={`font-bold ${highlighted ? "text-white" : "text-foreground"}`}>{formatPriceEUR(prixSupplementaire)} HT/mois</span>
             <span className={`block text-xs ${doux}`}>
               {annuel ? `soit ${formatPriceEUR(pricing.extraYearly)} par an` : `ou ${formatPriceEUR(mensuelEquivalent(pricing.extraYearly))}/mois en annuel`}
             </span>
@@ -249,7 +262,7 @@ const Pricing = () => {
   const activePricing = launchActive ? LAUNCH_PRICING : CURRENT_PRICING;
   const pricingFaqAnswer = launchActive
     ? `LockHACCP est à ${formatPriceEUR(LAUNCH_PRICING.mainMonthly)}/mois pour un établissement, toutes fonctionnalités incluses, et ${formatPriceEUR(LAUNCH_PRICING.extraMonthly)}/mois par établissement supplémentaire. C'est le tarif de l'offre de lancement : il est garanti à vie pour toute souscription avant le ${LAUNCH_OFFER_END_LABEL}, y compris si vous ajoutez un établissement plus tard. À partir du ${CURRENT_PRICING_START_LABEL}, le tarif standard sera de ${formatPriceEUR(CURRENT_PRICING.mainMonthly)}/mois.`
-    : `LockHACCP est à ${formatPriceEUR(CURRENT_PRICING.mainYearly)} par an pour un établissement, soit ${formatPriceEUR(mensuelEquivalent(CURRENT_PRICING.mainYearly))} par mois, toutes fonctionnalités incluses. Au mois, sans engagement, c'est ${formatPriceEUR(CURRENT_PRICING.mainMonthly)}. Chaque établissement supplémentaire est à ${formatPriceEUR(CURRENT_PRICING.extraYearly)} par an ou ${formatPriceEUR(CURRENT_PRICING.extraMonthly)} par mois.`;
+    : `LockHACCP est à ${formatPriceEUR(CURRENT_PRICING.mainYearly)} HT par an pour un établissement, soit ${formatPriceEUR(mensuelEquivalent(CURRENT_PRICING.mainYearly))} HT par mois, toutes fonctionnalités incluses. Au mois, sans engagement, c'est ${formatPriceEUR(CURRENT_PRICING.mainMonthly)} HT. Chaque établissement supplémentaire est à ${formatPriceEUR(CURRENT_PRICING.extraYearly)} HT par an ou ${formatPriceEUR(CURRENT_PRICING.extraMonthly)} HT par mois.`;
 
   const FAQS = [
     {
@@ -258,15 +271,15 @@ const Pricing = () => {
     },
     {
       question: "Que change l'offre Pro ?",
-      answer: `L'offre Pro, à ${formatPriceEUR(mensuelEquivalent(PRO_PRICING.mainYearly))}/mois par établissement en paiement annuel (${formatPriceEUR(PRO_PRICING.mainYearly)} par an) ou ${formatPriceEUR(PRO_PRICING.mainMonthly)} au mois, comprend tout LockHACCP avec ${LECTURES_IA_PRO} lectures IA par mois et par établissement (étiquettes et bons de livraison). L'offre LockHACCP en comprend ${RELECTURES_IA_PAR_MOIS}. Dans les deux offres, la lecture sur l'appareil (code-barres, texte de l'étiquette) est gratuite et illimitée, et les alertes rappels produits et DLC sont incluses.`,
+      answer: `L'offre Pro, à ${formatPriceEUR(mensuelEquivalent(PRO_PRICING.mainYearly))} HT/mois par établissement en paiement annuel (${formatPriceEUR(PRO_PRICING.mainYearly)} HT par an) ou ${formatPriceEUR(PRO_PRICING.mainMonthly)} HT au mois, comprend tout LockHACCP avec ${LECTURES_IA_PRO} lectures IA par mois et par établissement (étiquettes et bons de livraison). L'offre LockHACCP en comprend ${RELECTURES_IA_PAR_MOIS}. Dans les deux offres, la lecture sur l'appareil (code-barres, texte de l'étiquette) est gratuite et illimitée, et les alertes rappels produits et DLC sont incluses.`,
     },
     {
       question: "Combien coûtent les capteurs de température connectés ?",
-      answer: `Le kit se paie une seule fois : ${formatPriceEUR(PRIX_PASSERELLE)} pour la passerelle (une par établissement) et ${formatPriceEUR(PRIX_CAPTEUR)} par capteur, livraison comprise. Pas d'abonnement capteurs, et le matériel vous appartient. Un capteur par frigo, chambre froide ou congélateur. Les relevés automatiques et les alertes fonctionnent avec votre abonnement LockHACCP, ou pendant votre période d'essai.`,
+      answer: `Le kit (passerelle + ${CAPTEURS_DANS_KIT} capteurs) coûte ${formatPriceEUR(KIT_CAPTEURS.achat)} HT à l'achat, ou en location ${formatPriceEUR(KIT_CAPTEURS_ANNUEL.parAn)} HT par an (soit ${formatPriceEUR(KIT_CAPTEURS_ANNUEL.parMois)} HT/mois, ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise) ou ${formatPriceEUR(KIT_CAPTEURS.location)} HT au mois. Chaque capteur en plus : ${formatPriceEUR(PRIX_CAPTEUR)} HT, ou ${formatPriceEUR(CAPTEUR_ANNUEL.parAn)} HT par an en location (${formatPriceEUR(LOYER_CAPTEUR)} HT au mois). Un capteur par frigo, chambre froide ou congélateur, livraison comprise. Les relevés automatiques et les alertes fonctionnent avec votre abonnement LockHACCP, ou pendant votre période d'essai.`,
     },
     {
       question: "Les prix sont-ils HT ou TTC ?",
-      answer: `Tous nos prix sont TTC : il n'y a rien à ajouter. ${MENTION_TVA}.`,
+      answer: `Tous nos prix sont affichés hors taxes (HT) : l'abonnement, les établissements supplémentaires et le matériel. ${MENTION_TVA}.`,
     },
     {
       question: "Y a-t-il un essai gratuit ?",
@@ -280,8 +293,7 @@ const Pricing = () => {
     },
     {
       question: "Faut-il du matériel spécifique ?",
-      answer:
-        "Non, LockHACCP fonctionne sur smartphone, tablette et ordinateur depuis un navigateur. En option, nous louons une étiqueteuse professionnelle et une tablette protégée pour la cuisine.",
+      answer: `Non, LockHACCP fonctionne sur smartphone, tablette et ordinateur. En option, nous proposons une étiqueteuse (${formatPriceEUR(equipement("etiqueteuse").achat)} HT, ou dès ${formatPriceEUR(loyer(equipement("etiqueteuse").location, "annuel").parMois)} HT/mois en location annuelle), une tablette de cuisine (${formatPriceEUR(equipement("tablette").achat)} HT, ou dès ${formatPriceEUR(loyer(equipement("tablette").location, "annuel").parMois)} HT/mois) et des capteurs connectés, seuls ou en pack. La location payée à l'année bénéficie de ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise.`,
     },
     {
       question: "Mes données sont-elles sécurisées et hébergées en Europe ?",
@@ -290,32 +302,7 @@ const Pricing = () => {
     },
     {
       question: "Comment résilier mon abonnement ?",
-      answer:
-        "Depuis l'application, à tout moment. L'abonnement est sans engagement et sans préavis.",
-    },
-  ];
-
-  const additionalOptions = [
-    {
-      icon: Printer,
-      name: "Étiqueteuse",
-      description: "Imprimez vos étiquettes de production directement depuis l'application",
-      includes: [
-        "Étiqueteuse professionnelle fournie",
-        "Impression directe depuis l'application",
-        "Nom, DLC, n° de lot et allergènes sur l'étiquette",
-        "Location, sans achat de matériel",
-      ],
-    },
-    {
-      icon: Tablet,
-      name: "Tablette avec protection",
-      description: "Tablette professionnelle résistante pour une utilisation en cuisine",
-      includes: [
-        "Tablette fournie avec sa protection",
-        "Pensée pour un usage en cuisine",
-        "Location, sans achat de matériel",
-      ],
+      answer: `Depuis l'application, à tout moment. L'abonnement est sans engagement et sans préavis. Seule la location de matériel engage sur ${ENGAGEMENT_LOCATION_MOIS} mois.`,
     },
   ];
 
@@ -334,12 +321,13 @@ const Pricing = () => {
   );
 
   const lienCapteurs = lienCommandeCapteurs();
+  const toutCompris = exempleToutCompris(activePricing);
 
   return (
     <div className="min-h-screen">
       <Seo
-        title={`Tarifs LockHACCP : logiciel HACCP dès ${formatPriceEUR(mensuelEquivalent(activePricing.mainYearly))}/mois`}
-        description={`LockHACCP dès ${formatPriceEUR(mensuelEquivalent(activePricing.mainYearly))}/mois TTC en annuel (${formatPriceEUR(activePricing.mainYearly)}/an) ou ${formatPriceEUR(activePricing.mainMonthly)} au mois. PMS gratuit qui configure l'app. Essai gratuit 14 jours sans engagement.`}
+        title={`Tarifs LockHACCP : logiciel HACCP dès ${formatPriceEUR(mensuelEquivalent(activePricing.mainYearly))} HT/mois`}
+        description={`LockHACCP dès ${formatPriceEUR(mensuelEquivalent(activePricing.mainYearly))} HT/mois en annuel ou ${formatPriceEUR(activePricing.mainMonthly)} HT au mois. Étiqueteuse, tablette et capteurs à l'achat ou en location. Essai 14 jours.`}
         path="/tarifs"
         jsonLd={[
           softwareAppJsonLd(maintenant),
@@ -421,7 +409,7 @@ const Pricing = () => {
               )}
             </div>
 
-            <p className="mt-8 text-center text-sm text-muted-foreground">Tous les prix sont TTC. {MENTION_TVA}.</p>
+            <p className="mt-8 text-center text-sm text-muted-foreground">{MENTION_TVA}.</p>
 
             {launchActive && (
               <div className="mx-auto mt-6 flex max-w-3xl items-start gap-3 rounded-2xl border border-secondary/30 bg-secondary-light/60 p-5">
@@ -551,7 +539,7 @@ const Pricing = () => {
               <div className="p-8 sm:p-12">
                 <span className="inline-flex items-center gap-2 rounded-full bg-primary-light px-3 py-1.5 text-sm font-semibold text-primary">
                   <Radio className="h-4 w-4" />
-                  Option{CAPTEURS_EN_VENTE ? "" : " : bientôt disponible"}
+                  Option
                 </span>
                 <h2 className="mt-5 font-heading text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground">
                   Capteurs connectés
@@ -569,12 +557,15 @@ const Pricing = () => {
               <div className="relative overflow-hidden bg-[hsl(211_100%_13%)] p-8 text-white sm:p-12">
                 <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-secondary/25 blur-3xl" />
                 <div className="relative">
-                  <p className="flex items-baseline gap-2">
-                    <span className="font-heading text-5xl font-extrabold tracking-tight text-secondary">{formatPriceEUR(PRIX_CAPTEUR)}</span>
-                    <span className="text-white/75">par capteur, paiement unique</span>
+                  <p className="text-sm font-semibold uppercase tracking-wider text-white/60">Kit passerelle + {CAPTEURS_DANS_KIT} capteurs</p>
+                  <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-heading text-5xl font-extrabold tracking-tight text-secondary">{formatPriceEUR(KIT_CAPTEURS.achat)}</span>
+                    <span className="text-white/75">HT à l'achat</span>
                   </p>
                   <p className="mt-2 text-sm text-white/70">
-                    + {formatPriceEUR(PRIX_PASSERELLE)} pour la passerelle, une seule fois par établissement
+                    ou dès {formatPriceEUR(KIT_CAPTEURS_ANNUEL.parMois)} HT/mois en location annuelle (
+                    {formatPriceEUR(KIT_CAPTEURS_ANNUEL.parAn)} HT par an, {REMISE_LOCATION_ANNUELLE_POURCENT} % de remise) · capteur en
+                    plus {formatPriceEUR(PRIX_CAPTEUR)} HT
                   </p>
                   <ul className="mt-7 space-y-3 text-sm">
                     {POINTS_CAPTEURS.map((p) => (
@@ -594,31 +585,38 @@ const Pricing = () => {
           </div>
         </section>
 
-        {/* Matériel en option */}
-        <section className="py-20 lg:py-28">
+        {/* Matériel : achat ou location, et packs */}
+        <section id="materiel" className="py-20 lg:py-28">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
-              <h2 className={`${TITRE_H2} lg:col-span-7`}>Matériel en option</h2>
-              <p className="text-lg leading-relaxed text-muted-foreground lg:col-span-5">
-                Une étiqueteuse et une tablette pour la cuisine, en location, sans achat de matériel.
+            <div className="mx-auto mb-12 max-w-3xl text-center">
+              <Surtitre>Matériel en option</Surtitre>
+              <h2 className={TITRE_H2}>Étiqueteuse, tablette et capteurs, à l'achat ou en location</h2>
+              <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+                Du matériel prêt à l'emploi, préparé pour votre établissement. Vous avez déjà le vôtre ? LockHACCP
+                fonctionne aussi avec.
               </p>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {additionalOptions.map((option) => (
-                <div key={option.name} className="flex flex-col rounded-3xl border border-border/80 bg-white/85 p-7 sm:p-8">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-light text-primary">
-                    <option.icon className="h-6 w-6" />
-                  </span>
-                  <h3 className="mt-6 font-heading text-xl font-bold text-foreground">{option.name}</h3>
-                  <p className="mt-2 text-muted-foreground">{option.description}</p>
-                  <div className="mt-6 flex-1">
-                    <ListeCoches items={option.includes} />
-                  </div>
-                  <Button variant="outline" asChild className="mt-7 w-fit">
-                    <Link to="/demander-demo">En savoir plus</Link>
-                  </Button>
-                </div>
-              ))}
+            <GrilleMateriel />
+            <div className="mx-auto mt-12 flex max-w-4xl flex-col items-start gap-5 rounded-3xl bg-[hsl(211_100%_13%)] p-7 text-white sm:flex-row sm:items-center sm:p-9">
+              <div className="flex-1">
+                <p className="text-sm font-bold uppercase tracking-[0.2em] text-secondary">Tout compris</p>
+                <p className="mt-3 font-heading text-2xl font-extrabold leading-tight sm:text-3xl">
+                  Abonnement + tablette + étiqueteuse + capteurs : {formatPriceEUR(toutCompris.annuel.parMois)} HT/mois
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-white/70">
+                  En paiement annuel : abonnement LockHACCP ({formatPriceEUR(toutCompris.annuel.abonnement)} HT par an) et pack
+                  complet en location ({formatPriceEUR(toutCompris.annuel.pack)} HT par an, {REMISE_LOCATION_ANNUELLE_POURCENT} %
+                  de remise), soit {formatPriceEUR(toutCompris.annuel.parAn)} HT par an. Au mois :{" "}
+                  {formatPriceEUR(toutCompris.mensuel.parMois)} HT. Sans frais de mise en service. Les offres tout compris du
+                  marché : {MARCHE_TOUT_COMPRIS}.
+                </p>
+              </div>
+              <Button variant="accent" size="lg" asChild className="group shrink-0">
+                <Link to={CHEMIN_MATERIEL}>
+                  Voir le matériel
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </Button>
             </div>
           </div>
         </section>
