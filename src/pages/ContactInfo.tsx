@@ -15,6 +15,7 @@ import { signalerConversion } from "@/lib/conversions";
 import { Seo } from "@/components/Seo";
 import { breadcrumbJsonLd } from "@/lib/seo-jsonld";
 import { MESSAGE_CONTACT_CAPTEURS, SUJET_CONTACT_CAPTEURS } from "@/lib/capteurs";
+import { messageDevisMateriel, SUJET_CONTACT_MATERIEL } from "@/lib/materiel";
 
 const ContactInfo = () => {
   const { toast } = useToast();
@@ -28,12 +29,20 @@ const ContactInfo = () => {
     message: "",
   });
 
-  // Arrivée depuis « Être prévenu » (capteurs connectés) : message prérempli et
+  // Arrivée depuis « Demander un devis » (capteurs, matériel) : message prérempli et
   // formulaire affiché. Fait après le montage, pour ne pas changer le HTML pré-généré.
   const { search } = useLocation();
   useEffect(() => {
-    if (new URLSearchParams(search).get("sujet") !== SUJET_CONTACT_CAPTEURS) return;
-    setFormData((prev) => (prev.message ? prev : { ...prev, message: MESSAGE_CONTACT_CAPTEURS }));
+    const params = new URLSearchParams(search);
+    const sujet = params.get("sujet");
+    const message =
+      sujet === SUJET_CONTACT_CAPTEURS
+        ? MESSAGE_CONTACT_CAPTEURS
+        : sujet === SUJET_CONTACT_MATERIEL
+          ? messageDevisMateriel(params.get("choix"), params.get("mode"), params.get("facturation"))
+          : null;
+    if (!message) return;
+    setFormData((prev) => (prev.message ? prev : { ...prev, message }));
     document.getElementById("formulaire")?.scrollIntoView({ block: "start" });
   }, [search]);
 

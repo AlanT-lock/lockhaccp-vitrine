@@ -8,6 +8,7 @@ import {
   type Atout,
 } from "@/components/fonctionnalite/PageFonctionnalite";
 import { VIDEOS_APP } from "@/lib/videos-app";
+import { EncartPrixMateriel } from "@/components/materiel/OffreMateriel";
 
 const ATOUTS: Atout[] = [
   { icone: Edit, titre: "Création rapide", texte: "Créez vos étiquettes en quelques clics avec des modèles personnalisables." },
@@ -130,6 +131,11 @@ const FeatureLabels = () => (
       visuel={<ApercuEtiquette />}
     />
     <BandeauEtiqueteuses />
+    <EncartPrixMateriel
+      id="etiqueteuse"
+      titre="Pas d'étiqueteuse ? Nous en fournissons une"
+      texte="Une étiqueteuse Wi-Fi prête à imprimer depuis LockHACCP, livrée avec deux rouleaux d'étiquettes. À l'achat, ou en location ajoutée à votre abonnement."
+    />
   </PageFonctionnalite>
 );
 

@@ -6,6 +6,8 @@ import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Accent, Surtitre, TITRE_H2 } from "@/components/design/elements";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { BasculeFacturation } from "@/components/materiel/OffreMateriel";
 import {
   ArrowRight,
   AlertTriangle,
@@ -24,19 +26,33 @@ import {
 import { faqJsonLd } from "@/lib/seo-jsonld";
 import { formatPriceEUR, MENTION_TVA } from "@/lib/launch";
 import {
-  CAPTEURS_EN_VENTE,
+  CAPTEURS_DANS_KIT,
   CHEMIN_CAPTEURS,
   COMPARAISON_CAPTEURS,
   FAQ_CAPTEURS,
+  KIT_CAPTEURS,
+  LOYER_CAPTEUR,
   POINTS_CAPTEURS,
   PRIX_CAPTEUR,
   PRIX_PASSERELLE,
-  prixKit,
+  prixCapteurs,
+  loyerCapteursAnnuel,
+  KIT_CAPTEURS_ANNUEL,
   capteursProductJsonLd,
   lienCommandeCapteurs,
 } from "@/lib/capteurs";
+import {
+  CHEMIN_MATERIEL,
+  ENGAGEMENT_LOCATION_MOIS,
+  MATERIEL_COMMANDE_EN_LIGNE,
+  PACKS,
+  REMISE_LOCATION_ANNUELLE_POURCENT,
+  loyer,
+  prixPack,
+  type Facturation,
+} from "@/lib/materiel";
 
-/** Bouton de commande : l'app si l'option est en vente, sinon « Être prévenu » (formulaire de contact). */
+/** Bouton de commande : demande de devis, ou l'app une fois la commande en ligne ouverte. */
 const BoutonCommande = ({ variant = "hero" }: { variant?: "hero" | "accent" }) => {
   const lien = lienCommandeCapteurs();
   return (
@@ -171,11 +187,99 @@ function AlerteDeNuit() {
   );
 }
 
+/** Encadré de prix du haut de page : location payée à l'année en avant, pastille Annuel / Mensuel. */
+function PrixHero() {
+  const [facturation, setFacturation] = useState<Facturation>("annuel");
+  const l = loyer(KIT_CAPTEURS.location, facturation);
+  return (
+    <div className="mx-auto mt-8 inline-flex flex-col items-center gap-1.5 rounded-2xl border border-border/80 bg-white/85 px-6 py-4 text-center lg:mx-0 lg:items-start lg:text-left">
+      <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+        <p className="text-sm font-semibold text-muted-foreground">Kit passerelle + {CAPTEURS_DANS_KIT} capteurs, en location</p>
+        <BasculeFacturation valeur={facturation} onChange={setFacturation} />
+      </div>
+      <p className="text-foreground">
+        <span className="font-heading text-4xl font-extrabold tracking-tight text-primary">{formatPriceEUR(l.parMois)}</span>{" "}
+        HT/mois{l.parAn !== null ? `, soit ${formatPriceEUR(l.parAn)} HT par an` : ""}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Ou {formatPriceEUR(KIT_CAPTEURS.achat)} HT à l'achat. Capteur en plus : {formatPriceEUR(PRIX_CAPTEUR)} HT, ou{" "}
+        {formatPriceEUR(loyer(LOYER_CAPTEUR, facturation).parMois)} HT/mois. Livraison comprise.
+      </p>
+    </div>
+  );
+}
+
+/** Bloc « Le prix » : tableau achat / location avec la pastille Annuel / Mensuel. */
+function TableauPrix() {
+  const [facturation, setFacturation] = useState<Facturation>("annuel");
+  const annuel = facturation === "annuel";
+  const exemple = loyerCapteursAnnuel(4);
+  const cellule = (mensuel: number) => {
+    const l = loyer(mensuel, facturation);
+    return (
+      <>
+        {formatPriceEUR(l.parMois)}/mois
+        {l.parAn !== null && <span className="block text-xs font-normal text-white/60">{formatPriceEUR(l.parAn)} par an</span>}
+      </>
+    );
+  };
+  return (
+    <>
+      <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-secondary">Le prix</p>
+      <h2 className="font-heading text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold leading-[1.08] tracking-[-0.03em]">
+        À l'achat ou en location, sans frais de mise en service
+      </h2>
+      <p className="mt-6 leading-relaxed text-white/75">
+        Le kit comprend la passerelle et {CAPTEURS_DANS_KIT} capteurs. Exemple : 3 frigos et 1 congélateur, 4 capteurs, soit{" "}
+        {formatPriceEUR(exemple.parAn)} HT par an en location payée à l'année ({formatPriceEUR(exemple.parMois)} HT par mois), ou{" "}
+        {formatPriceEUR(prixCapteurs(4, "achat"))} HT une seule fois à l'achat. Les relevés automatiques et les alertes
+        fonctionnent avec votre abonnement LockHACCP, ou pendant votre période d'essai.
+      </p>
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <span className="text-sm text-white/70">Location payée</span>
+        <BasculeFacturation valeur={facturation} onChange={setFacturation} />
+      </div>
+      <div className="mt-4 overflow-hidden rounded-2xl bg-white/[0.06]">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="text-white/60">
+              <th scope="col" className="px-4 py-3 font-semibold" />
+              <th scope="col" className="px-4 py-3 font-semibold">Location HT{annuel ? `, −${REMISE_LOCATION_ANNUELLE_POURCENT} %` : ""}</th>
+              <th scope="col" className="px-4 py-3 font-semibold">Achat HT</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/10">
+            <tr>
+              <th scope="row" className="px-4 py-3 font-semibold text-white">Kit passerelle + {CAPTEURS_DANS_KIT} capteurs</th>
+              <td className="px-4 py-3 font-heading text-lg font-extrabold text-secondary">{cellule(KIT_CAPTEURS.location)}</td>
+              <td className="px-4 py-3 font-heading text-lg font-extrabold text-white">{formatPriceEUR(KIT_CAPTEURS.achat)}</td>
+            </tr>
+            <tr>
+              <th scope="row" className="px-4 py-3 font-semibold text-white">Capteur en plus</th>
+              <td className="px-4 py-3 font-heading text-lg font-extrabold text-secondary">{cellule(LOYER_CAPTEUR)}</td>
+              <td className="px-4 py-3 font-heading text-lg font-extrabold text-white">{formatPriceEUR(PRIX_CAPTEUR)}</td>
+            </tr>
+            <tr>
+              <th scope="row" className="px-4 py-3 font-semibold text-white">Passerelle seule</th>
+              <td className="px-4 py-3 text-white/50">comprise dans le kit</td>
+              <td className="px-4 py-3 font-heading text-lg font-extrabold text-white">{formatPriceEUR(PRIX_PASSERELLE)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-xs text-white/55">
+        {MENTION_TVA}. Location : engagement {ENGAGEMENT_LOCATION_MOIS} mois, {REMISE_LOCATION_ANNUELLE_POURCENT} % de remise si
+        elle est payée à l'année, matériel remplacé en cas de panne.
+      </p>
+    </>
+  );
+}
+
 const CapteursConnectes = () => (
   <div className="min-h-screen">
     <Seo
       title="Capteur de température connecté pour restaurant"
-      description={`Capteurs de température connectés pour vos frigos : alertes la nuit, relevés HACCP automatiques. Kit : passerelle ${formatPriceEUR(PRIX_PASSERELLE)} + ${formatPriceEUR(PRIX_CAPTEUR)} par capteur, sans abonnement.`}
+      description={`Capteurs de température connectés pour vos frigos : alertes la nuit, relevés HACCP automatiques. Kit dès ${formatPriceEUR(KIT_CAPTEURS_ANNUEL.parMois)} HT/mois ou ${formatPriceEUR(KIT_CAPTEURS.achat)} HT.`}
       path={CHEMIN_CAPTEURS}
       jsonLd={[capteursProductJsonLd(), faqJsonLd(FAQ_CAPTEURS)]}
     />
@@ -189,7 +293,7 @@ const CapteursConnectes = () => (
             <div className="text-center lg:col-span-7 lg:text-left">
               <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/70 px-4 py-1.5 text-sm font-semibold text-primary shadow-sm">
                 <Radio className="h-4 w-4" />
-                Capteurs connectés{CAPTEURS_EN_VENTE ? "" : " : bientôt disponible"}
+                Capteurs connectés
               </p>
               <h1 className="font-heading text-[clamp(2.3rem,5.4vw,4.3rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-foreground">
                 Vos frigos <Accent>surveillés jour et nuit</Accent>
@@ -198,15 +302,7 @@ const CapteursConnectes = () => (
                 Un petit capteur dans chaque frigo, chambre froide ou congélateur. Si la température monte, vous êtes
                 prévenu tout de suite, même la nuit. Et les relevés s'écrivent tout seuls dans votre registre HACCP.
               </p>
-              <div className="mx-auto mt-8 inline-flex flex-col items-center gap-1 rounded-2xl border border-border/80 bg-white/85 px-6 py-4 lg:mx-0 lg:items-start">
-                <p className="text-foreground">
-                  <span className="font-heading text-4xl font-extrabold tracking-tight text-primary">{formatPriceEUR(PRIX_CAPTEUR)}</span>{" "}
-                  par capteur, en paiement unique, + {formatPriceEUR(PRIX_PASSERELLE)} pour la passerelle.
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Sans abonnement capteurs, livraison comprise, le matériel vous appartient. {MENTION_TVA}.
-                </p>
-              </div>
+              <PrixHero />
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
                 <BoutonCommande />
                 <Button variant="heroOutline" size="xl" asChild>
@@ -285,26 +381,7 @@ const CapteursConnectes = () => (
             <div className="relative overflow-hidden bg-[hsl(211_100%_13%)] p-8 text-white sm:p-12">
               <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-primary/50 blur-3xl" />
               <div className="relative">
-                <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-secondary">Le prix</p>
-                <h2 className="font-heading text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold leading-[1.08] tracking-[-0.03em]">
-                  Vous payez une fois, c'est à vous
-                </h2>
-                <p className="mt-6 leading-relaxed text-white/75">
-                  Passerelle {formatPriceEUR(PRIX_PASSERELLE)} (une par établissement) et {formatPriceEUR(PRIX_CAPTEUR)} par
-                  capteur, livraison comprise. Exemple : 3 frigos et 1 congélateur, 4 capteurs, soit{" "}
-                  {formatPriceEUR(prixKit(4))} une seule fois. Les relevés automatiques et les alertes fonctionnent avec
-                  votre abonnement LockHACCP, ou pendant votre période d'essai.
-                </p>
-                <div className="mt-8 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-white/[0.08] p-5">
-                    <p className="font-heading text-3xl font-extrabold text-secondary">{formatPriceEUR(PRIX_CAPTEUR)}</p>
-                    <p className="mt-1 text-sm text-white/70">par capteur</p>
-                  </div>
-                  <div className="rounded-2xl bg-white/[0.08] p-5">
-                    <p className="font-heading text-3xl font-extrabold text-white">{formatPriceEUR(PRIX_PASSERELLE)}</p>
-                    <p className="mt-1 text-sm text-white/70">la passerelle</p>
-                  </div>
-                </div>
+                <TableauPrix />
               </div>
             </div>
             <div className="p-8 sm:p-12">
@@ -320,6 +397,23 @@ const CapteursConnectes = () => (
               </ul>
               <div className="mt-8">
                 <BoutonCommande />
+              </div>
+              <div className="mt-8 rounded-2xl border border-border/80 bg-[hsl(220_33%_97%)] p-5">
+                <p className="font-heading font-bold text-foreground">Aussi en pack, jusqu'à 10 % moins cher</p>
+                <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+                  {PACKS.filter((p) => p.contenu.includes("kit-capteurs")).map((p) => (
+                    <li key={p.id} className="flex flex-wrap justify-between gap-x-4">
+                      <span className="whitespace-nowrap">{p.nom}</span>
+                      <span className="font-semibold text-foreground">
+                        {formatPriceEUR(prixPack(p, "location", "annuel").prix)} HT/mois en annuel ou {formatPriceEUR(p.achat)} HT
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <Link to={CHEMIN_MATERIEL} className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                  Voir le matériel et les packs
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
               </div>
             </div>
           </div>
@@ -386,9 +480,9 @@ const CapteursConnectes = () => (
               Dormez tranquille, vos frigos sont surveillés
             </h2>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
-              {CAPTEURS_EN_VENTE
+              {MATERIEL_COMMANDE_EN_LIGNE
                 ? "Ajoutez des capteurs dans l'application (Paramètres > Capteurs connectés) ou sur app.lockhaccp.fr, dans Abonnement. Le kit part préconfiguré."
-                : "Les capteurs arrivent très bientôt. Laissez-nous un message, nous vous prévenons dès qu'ils sont disponibles."}
+                : "Demandez votre devis : dites-nous combien de frigos et congélateurs équiper, nous vous répondons avec le prix exact, à l'achat ou en location. Le kit part préconfiguré."}
             </p>
             <div className="mt-10">
               <BoutonCommande variant="accent" />
@@ -402,6 +496,7 @@ const CapteursConnectes = () => (
           { to: "/fonctionnalites/temperatures", label: "Relevés de température", description: "Pour les enceintes sans capteur, le relevé sur téléphone." },
           { to: "/blog/releve-temperature-restaurant-regles-fiche", label: "Relevé de température en restaurant : règles et fiche", description: "Seuils, fréquence et fiche à tenir." },
           { to: "/tarifs", label: "Tarifs LockHACCP", description: "L'abonnement et ses options." },
+          { to: CHEMIN_MATERIEL, label: "Matériel LockHACCP", description: "Étiqueteuse, tablette et capteurs, à l'achat ou en location." },
           { to: "/plan-de-maitrise-sanitaire", label: "Plan de Maîtrise Sanitaire gratuit", description: "Votre dossier PMS en moins de 3 minutes." },
         ]}
       />

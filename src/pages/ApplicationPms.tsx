@@ -11,7 +11,8 @@ import { BlocApplication } from "@/components/BlocApplication";
 import { TOUTES_FONCTIONNALITES } from "@/lib/fonctionnalites-liens";
 import { breadcrumbJsonLd, faqJsonLd, softwareAppJsonLd } from "@/lib/seo-jsonld";
 import { useMaintenant } from "@/hooks/useMaintenant";
-import { formatPriceEUR, getActivePricing, prixApresRemiseDemo, RELECTURES_IA_PAR_MOIS, REMISE_DEMO_POURCENT } from "@/lib/launch";
+import { formatPriceEUR, formatPrixHT, getActivePricing, prixApresRemiseDemo, RELECTURES_IA_PAR_MOIS, REMISE_DEMO_POURCENT } from "@/lib/launch";
+import { CHEMIN_MATERIEL, equipement, loyer } from "@/lib/materiel";
 import { FormulaireDemo } from "@/components/FormulaireDemo";
 import { mensuelEquivalent } from "@/lib/tarifs-affichage";
 import { SIGNUP_URL } from "@/lib/links";
@@ -142,11 +143,11 @@ const POINTS_DEMO = [
 const ApplicationPms = () => {
   const maintenant = useMaintenant();
   const tarif = getActivePricing(maintenant);
-  const prixAnnuel = formatPriceEUR(mensuelEquivalent(tarif.mainYearly));
-  const prixMensuel = formatPriceEUR(tarif.mainMonthly);
+  const prixAnnuel = formatPrixHT(mensuelEquivalent(tarif.mainYearly));
+  const prixMensuel = formatPrixHT(tarif.mainMonthly);
   const listeFaq = faqs(prixAnnuel, prixMensuel);
   // Prix au mois après le code promo de la démo, arrondi à l'euro : toujours annoncé avec « environ ».
-  const prixAvecCode = formatPriceEUR(prixApresRemiseDemo(tarif.mainMonthly));
+  const prixAvecCode = formatPrixHT(prixApresRemiseDemo(tarif.mainMonthly));
 
   return (
     <div className="min-h-screen">
@@ -336,13 +337,13 @@ const ApplicationPms = () => {
                     Tarif de l'application HACCP
                   </h2>
                   <p className="mt-6 flex items-baseline gap-2">
-                    <span className="font-heading text-5xl font-extrabold tracking-tight">{prixAnnuel}</span>
-                    <span className="text-white/75">/mois et par établissement, en paiement annuel</span>
+                    <span className="font-heading text-5xl font-extrabold tracking-tight">{formatPriceEUR(mensuelEquivalent(tarif.mainYearly))}</span>
+                    <span className="text-white/75">HT/mois et par établissement, en paiement annuel</span>
                   </p>
                   <p className="mt-4 leading-relaxed text-white/80">
-                    {formatPriceEUR(tarif.mainYearly)} par an et par établissement, toutes fonctionnalités incluses ({tarif.annualDiscountLabel}),
-                    ou {formatPriceEUR(tarif.mainMonthly)} au mois. Chaque établissement supplémentaire :{" "}
-                    {formatPriceEUR(mensuelEquivalent(tarif.extraYearly))} par mois en annuel, ou {formatPriceEUR(tarif.extraMonthly)} au mois.
+                    {formatPrixHT(tarif.mainYearly)} par an et par établissement, toutes fonctionnalités incluses ({tarif.annualDiscountLabel}),
+                    ou {formatPrixHT(tarif.mainMonthly)} au mois. Chaque établissement supplémentaire :{" "}
+                    {formatPrixHT(mensuelEquivalent(tarif.extraYearly))} par mois en annuel, ou {formatPrixHT(tarif.extraMonthly)} au mois.
                     Sans engagement, résiliable depuis l'application, sans frais caché.
                   </p>
                   <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-white/10 p-4 text-sm leading-relaxed text-white/90">
@@ -429,7 +430,11 @@ const ApplicationPms = () => {
                     <Link to="/fonctionnalites/etiquettes" className={LIEN}>étiquettes DLC</Link>{" "}
                     s'impriment sur une étiqueteuse Brother, Zebra ou Epson, les{" "}
                     <Link to="/capteurs-connectes" className={LIEN}>capteurs de température connectés</Link>{" "}
-                    s'achètent sans abonnement, et une tablette protégée pour la cuisine est proposée en location. L'offre
+                    sont proposés à l'achat ou en location, comme une étiqueteuse ({formatPrixHT(equipement("etiqueteuse").achat)}, ou{" "}
+                    {formatPrixHT(loyer(equipement("etiqueteuse").location, "annuel").parMois)}/mois en location annuelle) et une
+                    tablette protégée pour la cuisine ({formatPrixHT(equipement("tablette").achat)}, ou{" "}
+                    {formatPrixHT(loyer(equipement("tablette").location, "annuel").parMois)}/mois) :{" "}
+                    <Link to={CHEMIN_MATERIEL} className={LIEN}>voir le matériel</Link>. L'offre
                     inclut {RELECTURES_IA_PAR_MOIS} lectures par intelligence artificielle par mois pour lire automatiquement
                     étiquettes et bons de livraison. Les données sont hébergées dans l'Union européenne.
                   </p>

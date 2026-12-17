@@ -24,7 +24,7 @@ const ETAPES_DEPLOIEMENT = [
   { titre: "Vous voyez l'application et le tableau de bord", texte: "L'application utilisée en cuisine, et le tableau de bord consolidé de l'application web qui regroupe tous vos sites." },
   { titre: "Mise en place accompagnée", texte: "Un interlocuteur unique vous accompagne pour le déploiement de chaque établissement et la prise en main par vos équipes." },
 ];
-import { getActivePricing, formatPriceEUR } from "@/lib/launch";
+import { getActivePricing, formatPriceEUR, formatPrixHT } from "@/lib/launch";
 import { mensuelEquivalent } from "@/lib/tarifs-affichage";
 import { Accent, TITRE_H2 } from "@/components/design/elements";
 
@@ -32,8 +32,8 @@ const ContactEntreprise = () => {
   const maintenant = useMaintenant();
   const pricing = getActivePricing(maintenant);
   // L'équivalent mensuel du paiement annuel est mis en avant ; le prix au mois vient ensuite.
-  const principalAnnuel = formatPriceEUR(mensuelEquivalent(pricing.mainYearly));
-  const supplementaireAnnuel = formatPriceEUR(mensuelEquivalent(pricing.extraYearly));
+  const principalAnnuel = formatPrixHT(mensuelEquivalent(pricing.mainYearly));
+  const supplementaireAnnuel = formatPrixHT(mensuelEquivalent(pricing.extraYearly));
   const faq = [
     {
       question: "Comment suivre tous mes établissements au même endroit ?",
@@ -41,7 +41,7 @@ const ContactEntreprise = () => {
     },
     {
       question: "Combien coûte un établissement supplémentaire ?",
-      answer: `${supplementaireAnnuel}/mois en paiement annuel (${formatPriceEUR(pricing.extraYearly)} par an), ou ${formatPriceEUR(pricing.extraMonthly)} au mois, après le premier établissement à ${principalAnnuel}/mois en annuel. Toutes les fonctionnalités sont incluses pour chaque site.`,
+      answer: `${supplementaireAnnuel}/mois en paiement annuel (${formatPrixHT(pricing.extraYearly)} par an), ou ${formatPrixHT(pricing.extraMonthly)} au mois, après le premier établissement à ${principalAnnuel}/mois en annuel. Toutes les fonctionnalités sont incluses pour chaque site.`,
     },
     {
       question: "Y a-t-il un engagement ?",
@@ -163,7 +163,7 @@ const ContactEntreprise = () => {
 
   return (
     <div className="min-h-screen">
-      <Seo title="Logiciel HACCP multi-établissements" description={`LockHACCP pour plusieurs restaurants : ${principalAnnuel}/mois en annuel pour le premier établissement, ${supplementaireAnnuel}/mois par établissement en plus, tableau de bord consolidé.`} path="/contact-entreprise" jsonLd={[breadcrumbJsonLd([{name:"Accueil",path:"/"},{name:"Multi-établissements",path:"/contact-entreprise"}]), faqJsonLd(faq)]} />
+      <Seo title="Logiciel HACCP multi-établissements" description={`LockHACCP pour plusieurs restaurants : ${principalAnnuel}/mois en annuel pour le premier établissement, ${supplementaireAnnuel}/mois par site en plus, tableau de bord consolidé.`} path="/contact-entreprise" jsonLd={[breadcrumbJsonLd([{name:"Accueil",path:"/"},{name:"Multi-établissements",path:"/contact-entreprise"}]), faqJsonLd(faq)]} />
       <Navbar />
 
       <main>
@@ -188,19 +188,19 @@ const ContactEntreprise = () => {
                   <div className="rounded-3xl border border-border/80 bg-white/90 p-5">
                     <p className="text-sm text-muted-foreground">Premier établissement</p>
                     <p className="mt-1 font-heading text-3xl font-extrabold tracking-tight text-foreground">
-                      {principalAnnuel}
-                      <span className="text-sm font-normal text-muted-foreground">/mois</span>
+                      {formatPriceEUR(mensuelEquivalent(pricing.mainYearly))}
+                      <span className="text-sm font-normal text-muted-foreground"> HT/mois</span>
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">en annuel, ou {formatPriceEUR(pricing.mainMonthly)} au mois</p>
+                    <p className="mt-1 text-xs text-muted-foreground">en annuel, ou {formatPrixHT(pricing.mainMonthly)} au mois</p>
                   </div>
                   <div className="relative overflow-hidden rounded-3xl bg-primary p-5 text-white">
                     <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-secondary/30 blur-2xl" />
                     <p className="relative text-sm text-white/75">Chaque établissement supplémentaire</p>
                     <p className="relative mt-1 font-heading text-3xl font-extrabold tracking-tight">
-                      {supplementaireAnnuel}
-                      <span className="text-sm font-normal text-white/70">/mois</span>
+                      {formatPriceEUR(mensuelEquivalent(pricing.extraYearly))}
+                      <span className="text-sm font-normal text-white/70"> HT/mois</span>
                     </p>
-                    <p className="relative mt-1 text-xs text-white/70">en annuel, ou {formatPriceEUR(pricing.extraMonthly)} au mois</p>
+                    <p className="relative mt-1 text-xs text-white/70">en annuel, ou {formatPrixHT(pricing.extraMonthly)} au mois</p>
                   </div>
                 </div>
               </div>

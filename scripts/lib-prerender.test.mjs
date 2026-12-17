@@ -81,11 +81,11 @@ describe("genererLlms", () => {
     expect(txt.startsWith("# LockHACCP\n\n> ")).toBe(true);
   });
   it("annonce le prix en vigueur au format français", () => {
-    expect(txt).toContain("24,90 €");
-    expect(txt).toContain("9,90 €");
+    expect(txt).toContain("24,90 € HT");
+    expect(txt).toContain("9,90 € HT");
   });
   it("met en avant le prix annuel ramené au mois et l'essai de 14 jours", () => {
-    expect(txt).toContain("20,75 € par mois et par établissement en paiement annuel (249,00 € par an)");
+    expect(txt).toContain("20,75 € HT par mois et par établissement en paiement annuel (249,00 € HT par an)");
     expect(txt).toContain("Essai gratuit de 14 jours");
   });
   it("range les pages par section avec URL absolue et description", () => {
