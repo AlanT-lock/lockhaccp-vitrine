@@ -16,6 +16,7 @@ import {
   lienCommandeMateriel,
   loyer,
   prixPack,
+  remiseMaxPacks,
   type Facturation,
   type IdEquipement,
   type IdPack,
@@ -296,7 +297,7 @@ export function GrilleMateriel({ modeInitial = "location" as ModeMateriel }: { m
       <div className="mt-16">
         <div className="mb-8 text-center">
           <h3 className="font-heading text-[clamp(1.6rem,3vw,2.2rem)] font-extrabold tracking-[-0.02em] text-foreground">
-            Les packs, jusqu'à 10 % moins cher
+            Les packs, jusqu'à {remiseMaxPacks()} % moins cher
           </h3>
           <p className="mt-3 text-muted-foreground">Le même matériel, réuni et préparé pour votre établissement.</p>
         </div>

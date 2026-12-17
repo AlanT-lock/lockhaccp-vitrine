@@ -21,20 +21,20 @@ const offre = (enLigne: boolean) =>
   };
 
 describe("capteurs connectés", () => {
-  it("grille HT du 14/12/2026 : kit 357 € ou 19,90 €/mois, capteur 79 € ou 4,90 €/mois, passerelle 199 €", () => {
-    expect(KIT_CAPTEURS.achat).toBe(357);
+  it("grille HT du 17/12/2026 : kit 349 € ou 19,90 €/mois, capteur 79 € ou 4,90 €/mois, passerelle 199 €", () => {
+    expect(KIT_CAPTEURS.achat).toBe(349);
     expect(KIT_CAPTEURS.location).toBe(19.9);
     expect(PRIX_CAPTEUR).toBe(79);
     expect(LOYER_CAPTEUR).toBe(4.9);
     expect(PRIX_PASSERELLE).toBe(199);
-    // Le kit vaut exactement la passerelle et ses 2 capteurs.
-    expect(PRIX_PASSERELLE + 2 * PRIX_CAPTEUR).toBe(KIT_CAPTEURS.achat);
+    // Le kit coûte moins cher que la passerelle et ses 2 capteurs achetés séparément (357 €).
+    expect(PRIX_PASSERELLE + 2 * PRIX_CAPTEUR).toBeGreaterThan(KIT_CAPTEURS.achat);
   });
   it("prix pour n capteurs : le kit en compte 2", () => {
-    expect(prixCapteurs(2, "achat")).toBe(357);
-    expect(prixCapteurs(4, "achat")).toBe(515);
+    expect(prixCapteurs(2, "achat")).toBe(349);
+    expect(prixCapteurs(4, "achat")).toBe(507);
     expect(prixCapteurs(4, "location")).toBe(29.7);
-    expect(prixCapteurs(1, "achat")).toBe(357);
+    expect(prixCapteurs(1, "achat")).toBe(349);
   });
   it("plus aucune trace des anciens prix TTC (200 €, 60 €, TVA non applicable)", () => {
     const tout = JSON.stringify([POINTS_CAPTEURS, FAQ_CAPTEURS.map((f) => f.answer), COMPARAISON_CAPTEURS]);
@@ -53,7 +53,7 @@ describe("capteurs connectés", () => {
     expect(lien.href).toMatch(/^https:\/\//);
   });
   it("données structurées : prix HT du kit, précommande tant que la commande en ligne est fermée", () => {
-    expect(offre(false).price).toBe("357.00");
+    expect(offre(false).price).toBe("349.00");
     expect(offre(false).priceSpecification.valueAddedTaxIncluded).toBe(false);
     expect(offre(false).availability).toBe("https://schema.org/PreOrder");
     expect(offre(true).availability).toBe("https://schema.org/InStock");

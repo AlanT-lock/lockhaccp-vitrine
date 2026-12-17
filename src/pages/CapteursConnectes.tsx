@@ -49,6 +49,7 @@ import {
   REMISE_LOCATION_ANNUELLE_POURCENT,
   loyer,
   prixPack,
+  remiseMaxPacks,
   type Facturation,
 } from "@/lib/materiel";
 
@@ -399,7 +400,7 @@ const CapteursConnectes = () => (
                 <BoutonCommande />
               </div>
               <div className="mt-8 rounded-2xl border border-border/80 bg-[hsl(220_33%_97%)] p-5">
-                <p className="font-heading font-bold text-foreground">Aussi en pack, jusqu'à 10 % moins cher</p>
+                <p className="font-heading font-bold text-foreground">Aussi en pack, jusqu'à {remiseMaxPacks()} % moins cher</p>
                 <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
                   {PACKS.filter((p) => p.contenu.includes("kit-capteurs")).map((p) => (
                     <li key={p.id} className="flex flex-wrap justify-between gap-x-4">

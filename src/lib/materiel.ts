@@ -20,8 +20,21 @@ export const REMISE_LOCATION_ANNUELLE_POURCENT = 10;
  * Loyer d'une année payée d'un coup : 12 mois moins 10 %, arrondi à l'euro inférieur
  * (la remise réelle est donc toujours d'au moins 10 %). 14,90 €/mois -> 160 € par an.
  */
+/**
+ * Loyers annuels décidés le 17/12/2026 : des montants qui tombent sur des mois ronds
+ * (13 €, 17,50 €, 4 €, 24 €, 28 €, 40 € par mois), chacun au moins 10 % sous 12 loyers mensuels.
+ */
+const LOYERS_ANNUELS = new Map<number, number>([
+  [14.9, 156],
+  [19.9, 210],
+  [4.9, 48],
+  [26.9, 288],
+  [31.9, 336],
+  [44.9, 480],
+]);
+
 export function loyerAnnuel(mensuel: number): number {
-  return Math.floor(Math.round(mensuel * 12 * (100 - REMISE_LOCATION_ANNUELLE_POURCENT)) / 100);
+  return LOYERS_ANNUELS.get(mensuel) ?? Math.floor(Math.round(mensuel * 12 * (100 - REMISE_LOCATION_ANNUELLE_POURCENT)) / 100);
 }
 
 /** Loyer à afficher : par mois (équivalent mensuel en annuel) et, en annuel, le montant facturé par an. */
@@ -94,7 +107,7 @@ export const EQUIPEMENTS: Equipement[] = [
     id: "kit-capteurs",
     nom: "Kit capteurs connectés",
     accroche: "Vos frigos surveillés jour et nuit, et le registre des températures rempli tout seul.",
-    achat: 357,
+    achat: 349,
     location: 19.9,
     inclus: [
       `1 passerelle et ${CAPTEURS_DANS_KIT} capteurs à sonde`,
@@ -125,10 +138,10 @@ export interface Pack {
 }
 
 export const PACKS: Pack[] = [
-  { id: "tablette-etiqueteuse", nom: "Tablette + étiqueteuse", contenu: ["tablette", "etiqueteuse"], achat: 519, location: 26.9 },
-  { id: "tablette-capteurs", nom: "Tablette + capteurs", contenu: ["tablette", "kit-capteurs"], achat: 599, location: 31.9 },
-  { id: "etiqueteuse-capteurs", nom: "Étiqueteuse + capteurs", contenu: ["etiqueteuse", "kit-capteurs"], achat: 569, location: 31.9 },
-  { id: "complet", nom: "Pack complet", contenu: ["tablette", "etiqueteuse", "kit-capteurs"], achat: 829, location: 44.9, vedette: true },
+  { id: "tablette-etiqueteuse", nom: "Tablette + étiqueteuse", contenu: ["tablette", "etiqueteuse"], achat: 499, location: 26.9 },
+  { id: "tablette-capteurs", nom: "Tablette + capteurs", contenu: ["tablette", "kit-capteurs"], achat: 579, location: 31.9 },
+  { id: "etiqueteuse-capteurs", nom: "Étiqueteuse + capteurs", contenu: ["etiqueteuse", "kit-capteurs"], achat: 549, location: 31.9 },
+  { id: "complet", nom: "Pack complet", contenu: ["tablette", "etiqueteuse", "kit-capteurs"], achat: 799, location: 44.9, vedette: true },
 ];
 
 const arrondi = (n: number) => Math.round(n * 100) / 100;
@@ -163,6 +176,16 @@ export function prixPack(
 export function prixCapteurs(nbCapteurs: number, mode: ModeMateriel): number {
   const enPlus = Math.max(0, nbCapteurs - CAPTEURS_DANS_KIT);
   return arrondi(equipement("kit-capteurs")[mode] + enPlus * CAPTEUR_SUPPLEMENTAIRE[mode]);
+}
+
+/** Plus forte remise d'un pack à l'achat par rapport aux équipements achetés séparément, en % entier (arrondi vers le bas). */
+export function remiseMaxPacks(): number {
+  return Math.max(
+    ...PACKS.map((p) => {
+      const { economie, separement } = prixPack(p, "achat");
+      return Math.floor((economie / separement) * 100);
+    }),
+  );
 }
 
 /** Location de `nbCapteurs` capteurs payée à l'année : kit + capteurs en plus, chacun à son loyer annuel. */
