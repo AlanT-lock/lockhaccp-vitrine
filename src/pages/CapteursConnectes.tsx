@@ -43,7 +43,6 @@ import {
 } from "@/lib/capteurs";
 import {
   CHEMIN_MATERIEL,
-  ENGAGEMENT_LOCATION_MOIS,
   MATERIEL_COMMANDE_EN_LIGNE,
   PACKS,
   REMISE_LOCATION_ANNUELLE_POURCENT,
@@ -269,7 +268,7 @@ function TableauPrix() {
         </table>
       </div>
       <p className="mt-4 text-xs text-white/55">
-        {MENTION_TVA}. Location : engagement {ENGAGEMENT_LOCATION_MOIS} mois, {REMISE_LOCATION_ANNUELLE_POURCENT} % de remise si
+        {MENTION_TVA}. Location sans engagement, {REMISE_LOCATION_ANNUELLE_POURCENT} % de remise si
         elle est payée à l'année, matériel remplacé en cas de panne.
       </p>
     </>
@@ -482,7 +481,7 @@ const CapteursConnectes = () => (
             </h2>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
               {MATERIEL_COMMANDE_EN_LIGNE
-                ? "Ajoutez des capteurs dans l'application (Paramètres > Capteurs connectés) ou sur app.lockhaccp.fr, dans Abonnement. Le kit part préconfiguré."
+                ? "Commandez depuis l'application ou l'espace web, dans Paramètres puis Matériel, à l'achat ou en location. Le kit part préconfiguré, sous 7 jours."
                 : "Demandez votre devis : dites-nous combien de frigos et congélateurs équiper, nous vous répondons avec le prix exact, à l'achat ou en location. Le kit part préconfiguré."}
             </p>
             <div className="mt-10">

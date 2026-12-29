@@ -29,6 +29,8 @@ const LIENS = {
   legal: [
     { label: "Mentions légales", href: "/mentions-legales" },
     { label: "CGU", href: "/cgu" },
+    { label: "CGV du matériel", href: "/cgv" },
+    { label: "Conditions de location", href: "/conditions-location" },
     { label: "Politique de confidentialité", href: "/politique-confidentialite" },
   ],
 };

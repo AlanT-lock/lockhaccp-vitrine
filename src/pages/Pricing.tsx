@@ -44,7 +44,6 @@ import {
 } from "@/lib/capteurs";
 import {
   CHEMIN_MATERIEL,
-  ENGAGEMENT_LOCATION_MOIS,
   MARCHE_TOUT_COMPRIS,
   REMISE_LOCATION_ANNUELLE_POURCENT,
   equipement,
@@ -302,7 +301,7 @@ const Pricing = () => {
     },
     {
       question: "Comment résilier mon abonnement ?",
-      answer: `Depuis l'application, à tout moment. L'abonnement est sans engagement et sans préavis. Seule la location de matériel engage sur ${ENGAGEMENT_LOCATION_MOIS} mois.`,
+      answer: "Depuis l'application, à tout moment. L'abonnement est sans engagement et sans préavis. La location de matériel aussi : elle s'arrête à la fin de la période payée, et vous nous renvoyez le matériel avec le bon de retour fourni.",
     },
   ];
 

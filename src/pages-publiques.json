@@ -23,5 +23,7 @@
   {"path": "/app", "fil": "Télécharger l'application", "sitemap": null, "llms": false},
   {"path": "/politique-confidentialite", "fil": "Politique de confidentialité", "sitemap": {"changefreq": "yearly", "priority": 0.3}, "llms": false},
   {"path": "/cgu", "fil": "CGU", "sitemap": {"changefreq": "yearly", "priority": 0.3}, "llms": false},
+  {"path": "/cgv", "fil": "CGV du matériel", "sitemap": {"changefreq": "yearly", "priority": 0.3}, "llms": false},
+  {"path": "/conditions-location", "fil": "Conditions de location", "sitemap": {"changefreq": "yearly", "priority": 0.3}, "llms": false},
   {"path": "/mentions-legales", "fil": "Mentions légales", "sitemap": {"changefreq": "yearly", "priority": 0.3}, "llms": false}
 ]

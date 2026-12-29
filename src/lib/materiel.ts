@@ -2,9 +2,9 @@
 // des conditions, pour la page /materiel, la page tarifs, la page capteurs et les
 // pages de fonctionnalités. Grille validée le 14/12/2026, tous les prix HT.
 //
-// La commande en ligne n'est pas encore ouverte : les boutons mènent à une demande
-// de devis (formulaire de contact prérempli). Passer MATERIEL_COMMANDE_EN_LIGNE à
-// `true` une fois les prix créés dans Stripe et les écrans de l'app publiés.
+// La commande se fait dans l'application ou sur app.lockhaccp.fr, page Matériel,
+// avec un abonnement actif. MATERIEL_COMMANDE_EN_LIGNE à `false` remet les boutons
+// sur la demande de devis (formulaire de contact prérempli).
 
 import { formatPriceEUR } from "@/lib/launch";
 import { APP_URL } from "@/lib/links";
@@ -44,11 +44,17 @@ export function loyer(mensuel: number, facturation: Facturation): { parMois: num
   return { parMois: mensuelEquivalent(parAn), parAn };
 }
 
-/** Les commandes passent-elles par l'application ? Non tant que la grille n'est pas dans Stripe. */
-export const MATERIEL_COMMANDE_EN_LIGNE = false;
+/** Les commandes passent-elles par l'application ? */
+export const MATERIEL_COMMANDE_EN_LIGNE = true;
 
-/** Durée d'engagement d'une location, en mois. */
-export const ENGAGEMENT_LOCATION_MOIS = 24;
+/** Page Matériel de l'espace web : la connexion est demandée si besoin. */
+export const URL_COMMANDE_MATERIEL = `${APP_URL}/materiel`;
+
+/** Phrase courte sous les prix de location (décisions du 29/12/2026). */
+export const LOCATION_EN_BREF = "Sans engagement, matériel remplacé en cas de panne.";
+
+/** Garantie du matériel acheté. */
+export const GARANTIE_ACHAT = "1 an sur l'étiqueteuse, 2 ans sur la tablette et les capteurs";
 
 export const CHEMIN_MATERIEL = "/materiel";
 
@@ -71,6 +77,10 @@ export interface Equipement {
 export const PRIX_PASSERELLE_SEULE = 199;
 /** Capteur supplémentaire, au-delà des 2 capteurs du kit. */
 export const CAPTEUR_SUPPLEMENTAIRE = { achat: 79, location: 4.9 } as const;
+/** Rouleau de 1 000 étiquettes, HT, et sa livraison quand l'étiqueteuse n'est pas louée. */
+export const PRIX_ROULEAU = 6;
+export const PORT_ROULEAUX = 4.9;
+export const PORT_OFFERT_DES = 6;
 /** Nombre de capteurs compris dans le kit. */
 export const CAPTEURS_DANS_KIT = 2;
 
@@ -83,7 +93,7 @@ export const EQUIPEMENTS: Equipement[] = [
     location: 14.9,
     inclus: [
       "Étiqueteuse thermique professionnelle, Wi-Fi et Bluetooth",
-      "2 rouleaux d'étiquettes offerts",
+      "2 rouleaux de 1 000 étiquettes offerts",
       "DLC, numéro de lot et allergènes calculés par l'application",
       "Pas d'encre ni de cartouche à racheter",
     ],
@@ -207,18 +217,19 @@ export const CONDITIONS: Record<ModeMateriel, { titre: string; points: string[] 
     points: [
       "Paiement en une fois, ou en plusieurs fois avec Klarna",
       "Le matériel vous appartient",
-      "Livraison comprise en France métropolitaine",
+      `Garantie : ${GARANTIE_ACHAT}`,
+      "Livraison comprise en France métropolitaine, sous 7 jours",
       "Tablette libérée sur simple demande si vous voulez l'utiliser autrement",
     ],
   },
   location: {
     titre: "En location",
     points: [
-      "Aucun achat de départ : le loyer s'ajoute à votre abonnement LockHACCP",
+      "Aucun achat de départ, et sans engagement : vous arrêtez quand vous voulez",
       `Payé à l'année : ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise sur le loyer`,
-      `Engagement de ${ENGAGEMENT_LOCATION_MOIS} mois, puis au même prix, sans engagement`,
+      "Étiqueteuse : un rouleau de 1 000 étiquettes compris tous les 2 mois",
       "En panne ? Nous remplaçons le matériel",
-      "Livraison comprise, retour gratuit en fin de contrat",
+      "Livraison et retour compris",
     ],
   },
 };
@@ -255,7 +266,7 @@ export function lienCommandeMateriel(
   enLigne: boolean = MATERIEL_COMMANDE_EN_LIGNE,
   facturation?: Facturation,
 ): { href: string; libelle: string; externe: boolean } {
-  if (enLigne) return { href: APP_URL, libelle: "Commander dans l'application", externe: true };
+  if (enLigne) return { href: choix ? `${URL_COMMANDE_MATERIEL}/${choix}` : URL_COMMANDE_MATERIEL, libelle: "Commander", externe: true };
   const params = new URLSearchParams({ sujet: SUJET_CONTACT_MATERIEL });
   if (choix) params.set("choix", choix);
   if (mode) params.set("mode", mode);
@@ -288,16 +299,16 @@ export const FAQ_MATERIEL = [
   },
   {
     question: "Faut-il acheter ou louer ?",
-    answer: `L'achat coûte moins cher sur la durée et le matériel vous appartient. La location évite la dépense de départ, le loyer s'ajoute à votre abonnement et nous remplaçons le matériel en cas de panne. Elle engage sur ${ENGAGEMENT_LOCATION_MOIS} mois.`,
+    answer: `L'achat coûte moins cher sur la durée et le matériel vous appartient. La location évite la dépense de départ, nous remplaçons le matériel en cas de panne et vous arrêtez quand vous voulez : elle est sans engagement.`,
   },
   {
     question: "Y a-t-il une remise si je paie la location à l'année ?",
-    answer: `Oui : ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise sur le loyer payé à l'année. L'étiqueteuse passe ainsi de ${formatPriceEUR(equipement("etiqueteuse").location)} HT par mois à ${formatPriceEUR(loyerAnnuel(equipement("etiqueteuse").location))} HT par an, soit ${formatPriceEUR(loyer(equipement("etiqueteuse").location, "annuel").parMois)} HT par mois. Le loyer annuel est facturé avec votre abonnement LockHACCP.`,
+    answer: `Oui : ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise sur le loyer payé à l'année. L'étiqueteuse passe ainsi de ${formatPriceEUR(equipement("etiqueteuse").location)} HT par mois à ${formatPriceEUR(loyerAnnuel(equipement("etiqueteuse").location))} HT par an, soit ${formatPriceEUR(loyer(equipement("etiqueteuse").location, "annuel").parMois)} HT par mois. La location est un abonnement séparé de votre abonnement LockHACCP.`,
   },
   {
     question: "Quelle tablette vais-je recevoir ?",
     answer:
-      "Une tablette Samsung de 11 pouces (Galaxy Tab de la gamme A ou équivalente), avec une coque renforcée à béquille, un câble magnétique et son chargeur. Le modèle exact figure sur le devis. Elle arrive verrouillée sur LockHACCP : votre équipe ne peut pas l'utiliser pour autre chose.",
+      "Une tablette Samsung de 11 pouces (Galaxy Tab de la gamme A ou équivalente), avec une coque renforcée à béquille, un câble magnétique et son chargeur. Elle arrive verrouillée sur LockHACCP : votre équipe ne peut pas l'utiliser pour autre chose.",
   },
   {
     question: "Puis-je utiliser ma propre étiqueteuse ou ma propre tablette ?",
@@ -306,21 +317,24 @@ export const FAQ_MATERIEL = [
   },
   {
     question: "Que se passe-t-il en cas de panne ou de casse ?",
-    answer:
-      "En location, un matériel en panne est remplacé. La casse, la perte et le vol restent à votre charge. À l'achat, le matériel est couvert par la garantie du fabricant.",
+    answer: `En location, un matériel en panne est remplacé gratuitement. À l'achat, il est garanti : ${GARANTIE_ACHAT}. La demande se fait en trois questions depuis l'application. La casse, la perte et le vol restent à votre charge ; en location, le montant baisse avec l'âge du matériel.`,
   },
   {
     question: "Et à la fin de la location ?",
-    answer: `Après ${ENGAGEMENT_LOCATION_MOIS} mois, la location continue au même prix, sans engagement. Si vous l'arrêtez, vous renvoyez le matériel avec l'étiquette de retour que nous vous fournissons.`,
+    answer: "Vous l'arrêtez depuis l'application, à la fin du mois ou de l'année déjà payés. Nous vous envoyons un bon de retour prépayé par e-mail : il suffit de le coller sur le carton. Si vous arrêtez votre abonnement LockHACCP, la location s'arrête aussi.",
   },
   {
     question: "Peut-on payer le matériel en plusieurs fois ?",
     answer:
-      `Oui, à l'achat, avec Klarna. La location, elle, se règle avec votre abonnement LockHACCP, au mois ou à l'année (${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise).`,
+      `Oui, à l'achat, avec Klarna. La location, elle, se règle par carte, au mois ou à l'année (${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise).`,
   },
   {
     question: "Comment commander ?",
     answer:
-      "Demandez un devis depuis cette page : nous revenons vers vous avec le détail et le lien de paiement. Le matériel part ensuite préconfiguré pour votre établissement.",
+      "Depuis l'application ou l'espace web, dans Paramètres puis Matériel. Vous choisissez, vous indiquez l'adresse de livraison et vous payez en ligne. Le matériel est réservé aux abonnés LockHACCP et part préconfiguré pour votre établissement, sous 7 jours.",
+  },
+  {
+    question: "Combien coûtent les étiquettes ?",
+    answer: `En location, un rouleau de 1 000 étiquettes est compris tous les 2 mois : nous vous l'envoyons quand votre stock baisse. En plus, ou si vous avez acheté l'étiqueteuse, le rouleau de 1 000 étiquettes coûte ${formatPriceEUR(PRIX_ROULEAU)} HT. Pour une étiqueteuse achetée, la livraison des rouleaux coûte ${formatPriceEUR(PORT_ROULEAUX)} HT, offerte dès ${PORT_OFFERT_DES} rouleaux.`,
   },
 ];

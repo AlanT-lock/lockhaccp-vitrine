@@ -29,6 +29,8 @@ export const COMPOSANTS: Record<string, ComponentType> = {
   "/app": lazy(() => import("./pages/TelechargerApp")),
   "/politique-confidentialite": lazy(() => import("./pages/PrivacyPolicy")),
   "/cgu": lazy(() => import("./pages/TermsOfUse")),
+  "/cgv": lazy(() => import("./pages/ConditionsVente")),
+  "/conditions-location": lazy(() => import("./pages/ConditionsLocation")),
   "/mentions-legales": lazy(() => import("./pages/LegalNotice")),
 };
 

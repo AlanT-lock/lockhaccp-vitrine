@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { formatPriceEUR, MENTION_TVA } from "@/lib/launch";
 import {
   CONDITIONS,
-  ENGAGEMENT_LOCATION_MOIS,
   EQUIPEMENTS,
+  LOCATION_EN_BREF,
+  MATERIEL_COMMANDE_EN_LIGNE,
   PACKS,
   REMISE_LOCATION_ANNUELLE_POURCENT,
   equipement,
@@ -34,6 +35,8 @@ const NOMS_COURTS: Record<IdEquipement, string> = {
   tablette: "Tablette",
   "kit-capteurs": "Kit capteurs",
 };
+
+const LIBELLE_ACTION = MATERIEL_COMMANDE_EN_LIGNE ? "Commander" : "Demander un devis";
 
 /** Lien vers la demande de devis (ou l'app, une fois la commande en ligne ouverte). */
 function LienDevis({
@@ -194,7 +197,7 @@ function CarteEquipement({ id, mode, facturation }: { id: IdEquipement; mode: Mo
       <div className="mt-7 flex flex-col items-start gap-3">
         <Button variant="hero" asChild className="group w-full">
           <LienDevis choix={id} mode={mode} facturation={facturation}>
-            Demander un devis
+            {LIBELLE_ACTION}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </LienDevis>
         </Button>
@@ -262,7 +265,7 @@ function CartePack({ id, mode, facturation }: { id: IdPack; mode: ModeMateriel; 
           facturation={facturation}
           className={`group mt-6 inline-flex items-center gap-1.5 text-sm font-semibold ${v ? "text-white underline underline-offset-4" : "text-primary"}`}
         >
-          Demander ce pack
+          {MATERIEL_COMMANDE_EN_LIGNE ? "Commander ce pack" : "Demander ce pack"}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </LienDevis>
       </div>
@@ -283,8 +286,8 @@ export function GrilleMateriel({ modeInitial = "location" as ModeMateriel }: { m
       <p className="mt-4 text-center text-sm text-muted-foreground">
         {mode === "location"
           ? facturation === "annuel"
-            ? `Loyer payé à l'année avec votre abonnement : ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise. Engagement ${ENGAGEMENT_LOCATION_MOIS} mois, matériel remplacé en cas de panne.`
-            : `Loyer payé chaque mois avec votre abonnement. Engagement ${ENGAGEMENT_LOCATION_MOIS} mois, matériel remplacé en cas de panne.`
+            ? `Loyer payé à l'année : ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise. ${LOCATION_EN_BREF}`
+            : `Loyer payé chaque mois. ${LOCATION_EN_BREF}`
           : "Paiement en une fois ou en plusieurs fois avec Klarna. Le matériel vous appartient."}
       </p>
 
@@ -327,7 +330,16 @@ export function GrilleMateriel({ modeInitial = "location" as ModeMateriel }: { m
         ))}
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        {MENTION_TVA}. Livraison comprise en France métropolitaine, sans frais de mise en service.
+        {MENTION_TVA}. Livraison comprise en France métropolitaine, sans frais de mise en service. Réservé aux abonnés
+        LockHACCP.{" "}
+        <Link to="/cgv" className="underline underline-offset-2 hover:text-primary">
+          Conditions de vente
+        </Link>{" "}
+        et{" "}
+        <Link to="/conditions-location" className="underline underline-offset-2 hover:text-primary">
+          conditions de location
+        </Link>
+        .
       </p>
     </div>
   );
@@ -377,13 +389,13 @@ export function EncartPrixMateriel({ id, titre, texte }: { id: IdEquipement; tit
                   ? `soit ${formatPriceEUR(l.parAn)} HT par an, ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise`
                   : `ou ${formatPriceEUR(loyer(e.location, "annuel").parMois)} HT/mois en payant à l'année`}
               </p>
-              <p className="mt-2 text-xs text-white/60">Engagement {ENGAGEMENT_LOCATION_MOIS} mois, matériel remplacé en cas de panne.</p>
+              <p className="mt-2 text-xs text-white/60">{LOCATION_EN_BREF}</p>
               <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-white/60">Ou à l'achat</p>
               <Prix montant={e.achat} mode="achat" clair taille="text-3xl" />
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Button variant="accent" asChild className="group">
                   <LienDevis choix={id} mode="location" facturation={facturation}>
-                    Demander un devis
+                    {LIBELLE_ACTION}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </LienDevis>
                 </Button>

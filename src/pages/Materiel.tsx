@@ -93,8 +93,8 @@ function VisuelPackComplet() {
 const ETAPES = [
   {
     icon: ClipboardList,
-    titre: "Votre devis",
-    texte: "Dites-nous ce qu'il vous faut et le nombre de frigos à équiper. Nous vous répondons avec le prix exact, à l'achat ou en location.",
+    titre: "Votre commande",
+    texte: "Dans l'application ou l'espace web, page Matériel : vous choisissez, vous indiquez l'adresse de livraison et vous payez en ligne.",
   },
   {
     icon: Settings2,
@@ -104,7 +104,7 @@ const ETAPES = [
   {
     icon: Truck,
     titre: "Livré, branché, c'est parti",
-    texte: "Livraison comprise en France métropolitaine. Pas de technicien, pas de frais de mise en service.",
+    texte: "Livraison comprise en France métropolitaine, sous 7 jours. Pas de technicien, pas de frais de mise en service.",
   },
 ];
 
@@ -166,7 +166,7 @@ const Materiel = () => {
               <h2 className={TITRE_H2}>Achetez-le ou louez-le, c'est vous qui choisissez</h2>
               <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
                 Mêmes équipements, même préparation. L'achat revient moins cher sur la durée ; la location évite la dépense
-                de départ et comprend le remplacement en cas de panne.
+                de départ et comprend le remplacement en cas de panne, sans engagement.
               </p>
             </div>
             <GrilleMateriel />
@@ -178,7 +178,7 @@ const Materiel = () => {
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mx-auto mb-14 max-w-3xl text-center">
               <Surtitre>Comment ça se passe</Surtitre>
-              <h2 className={TITRE_H2}>Du devis à la première étiquette</h2>
+              <h2 className={TITRE_H2}>De la commande à la première étiquette</h2>
             </div>
             <ol className="relative mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
               <span aria-hidden="true" className="absolute left-[16%] right-[16%] top-7 hidden h-px bg-gradient-to-r from-primary/10 via-primary/30 to-primary/10 md:block" />
