@@ -93,10 +93,16 @@ describe("offre matériel (grille HT validée le 14/12/2026)", () => {
     expect(lienCommandeMateriel("tablette", "location", false, "annuel").href).toContain("facturation=annuel");
     expect(lienCommandeMateriel("tablette", "achat", false, "annuel").href).not.toContain("facturation");
   });
-  it("conditions : Klarna à l'achat seulement, engagement 24 mois en location", () => {
+  it("commande en ligne : le bouton ouvre la fiche du produit dans l'espace web", () => {
+    expect(lienCommandeMateriel("complet", "location", true).href).toBe("https://app.lockhaccp.fr/materiel/complet");
+    expect(lienCommandeMateriel(undefined, undefined, true).href).toBe("https://app.lockhaccp.fr/materiel");
+  });
+  it("conditions : Klarna à l'achat seulement, location sans engagement, garanties", () => {
     expect(CONDITIONS.achat.points.join(" ")).toContain("Klarna");
     expect(CONDITIONS.location.points.join(" ")).not.toContain("Klarna");
-    expect(CONDITIONS.location.points.join(" ")).toContain("24 mois");
+    expect(CONDITIONS.location.points.join(" ")).toContain("sans engagement");
+    expect(CONDITIONS.achat.points.join(" ")).toContain("1 an sur l'étiqueteuse, 2 ans");
+    expect(JSON.stringify([CONDITIONS, FAQ_MATERIEL])).not.toMatch(/24 mois|devis/);
     expect(CONDITIONS.location.points.join(" ")).toContain("10 % de remise");
   });
   it("le site parle d'une tablette Samsung 11 pouces, pas du modèle exact", () => {

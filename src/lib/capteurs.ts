@@ -6,7 +6,6 @@ import { formatPriceEUR } from "@/lib/launch";
 import {
   CAPTEUR_SUPPLEMENTAIRE,
   CAPTEURS_DANS_KIT,
-  ENGAGEMENT_LOCATION_MOIS,
   MATERIEL_COMMANDE_EN_LIGNE,
   PRIX_PASSERELLE_SEULE,
   REMISE_LOCATION_ANNUELLE_POURCENT,
@@ -31,7 +30,7 @@ export const CAPTEUR_ANNUEL = loyer(LOYER_CAPTEUR, "annuel") as { parMois: numbe
 export { CAPTEURS_DANS_KIT, loyerCapteursAnnuel, prixCapteurs };
 
 /** Délai de livraison annoncé. */
-export const DELAI_LIVRAISON_LIBELLE = "sous 10 jours maximum";
+export const DELAI_LIVRAISON_LIBELLE = "sous 7 jours";
 
 export const CHEMIN_CAPTEURS = "/capteurs-connectes";
 
@@ -51,7 +50,7 @@ const kit = (mode: "achat" | "location") =>
 /** Points clés, repris sur la page tarifs et la page dédiée. */
 export const POINTS_CAPTEURS = [
   "À l'achat ou en location, sans frais de mise en service",
-  "Livraison comprise, sous 10 jours maximum",
+  "Livraison comprise, sous 7 jours",
   "Kit préconfiguré : branchez la passerelle sur votre box, posez un capteur dans chaque enceinte",
   "Alertes par notification et e-mail, même la nuit et le week-end",
   "Relevés écrits tout seuls dans votre registre des températures",
@@ -70,12 +69,12 @@ export const FAQ_CAPTEURS = [
   },
   {
     question: "Combien coûtent les capteurs ?",
-    answer: `Le kit comprend la passerelle et ${CAPTEURS_DANS_KIT} capteurs : ${kit("achat")} à l'achat, ou en location ${formatPriceEUR(KIT_CAPTEURS_ANNUEL.parAn)} HT par an (soit ${formatPriceEUR(KIT_CAPTEURS_ANNUEL.parMois)} HT/mois, ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise) ou ${kit("location")} au mois, avec un engagement de ${ENGAGEMENT_LOCATION_MOIS} mois. Chaque capteur en plus coûte ${formatPriceEUR(PRIX_CAPTEUR)} HT, ou ${formatPriceEUR(CAPTEUR_ANNUEL.parAn)} HT par an en location (${formatPriceEUR(LOYER_CAPTEUR)} HT au mois). Livraison comprise, sans frais de mise en service. Les relevés automatiques et les alertes fonctionnent avec votre abonnement LockHACCP, ou pendant votre période d'essai.`,
+    answer: `Le kit comprend la passerelle et ${CAPTEURS_DANS_KIT} capteurs : ${kit("achat")} à l'achat, ou en location ${formatPriceEUR(KIT_CAPTEURS_ANNUEL.parAn)} HT par an (soit ${formatPriceEUR(KIT_CAPTEURS_ANNUEL.parMois)} HT/mois, ${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise) ou ${kit("location")} au mois, sans engagement. Chaque capteur en plus coûte ${formatPriceEUR(PRIX_CAPTEUR)} HT, ou ${formatPriceEUR(CAPTEUR_ANNUEL.parAn)} HT par an en location (${formatPriceEUR(LOYER_CAPTEUR)} HT au mois). Livraison comprise, sans frais de mise en service. Les relevés automatiques et les alertes fonctionnent avec votre abonnement LockHACCP, ou pendant votre période d'essai.`,
   },
   {
     question: "Quel matériel vais-je recevoir ?",
     answer:
-      "Un capteur par frigo, chambre froide ou congélateur, avec une sonde fine qui passe dans le joint de la porte : la sonde va dans l'enceinte, le boîtier reste dehors. Et une passerelle qui se branche sur votre box internet, par câble ou en Wi-Fi. Le kit arrive préconfiguré pour votre établissement. À l'achat, le matériel vous appartient ; en location, il est remplacé en cas de panne.",
+      "Un capteur par frigo, chambre froide ou congélateur, avec une sonde fine qui passe dans le joint de la porte : la sonde va dans l'enceinte, le boîtier reste dehors. Et une passerelle qui se branche sur votre box internet, par câble ou en Wi-Fi. Le kit arrive préconfiguré pour votre établissement. À l'achat, le matériel vous appartient et il est garanti 2 ans ; en location, il est remplacé en cas de panne.",
   },
   {
     question: "Qui reçoit les alertes ?",
@@ -103,7 +102,7 @@ export const COMPARAISON_CAPTEURS: { critere: string; lockhaccp: string; marche:
   { critere: "Prix par capteur", lockhaccp: `${formatPriceEUR(PRIX_CAPTEUR)} HT une fois, ou ${formatPriceEUR(CAPTEUR_ANNUEL.parMois)} HT par mois en location annuelle`, marche: "5 à 7 € HT par mois, tant que vous gardez l'offre" },
   { critere: "Passerelle", lockhaccp: `Comprise dans le kit à ${kit("achat")} (${CAPTEURS_DANS_KIT} capteurs inclus)`, marche: "Souvent autour de 12 € HT par mois" },
   { critere: "Mise en service", lockhaccp: "Aucuns frais : le kit arrive préconfiguré", marche: "Souvent facturée, parfois plusieurs centaines d'euros" },
-  { critere: "Engagement", lockhaccp: `Aucun à l'achat, ${ENGAGEMENT_LOCATION_MOIS} mois en location`, marche: "Souvent 1 à 3 ans" },
+  { critere: "Engagement", lockhaccp: "Aucun, à l'achat comme en location", marche: "Souvent 1 à 3 ans" },
 ];
 
 /** Données structurées Product/Offer : le kit, prix HT. Précommande tant que la commande en ligne n'est pas ouverte. */

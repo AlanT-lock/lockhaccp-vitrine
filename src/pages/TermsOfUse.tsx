@@ -69,6 +69,9 @@ const TermsOfUse = () => {
               <p className="text-muted-foreground">
                 L'abonnement est sans engagement. L'utilisateur peut le résilier à tout moment depuis l'application, sans préavis.
               </p>
+              <p className="text-muted-foreground mt-4">
+                Le matériel fait l'objet de conditions séparées : les <a href="/cgv" className="text-primary underline underline-offset-2 hover:no-underline">conditions générales de vente</a> et les <a href="/conditions-location" className="text-primary underline underline-offset-2 hover:no-underline">conditions de location</a>. La fin de l'abonnement à l'application entraîne la fin des locations de matériel.
+              </p>
             </section>
 
             <section>
@@ -85,6 +88,9 @@ const TermsOfUse = () => {
               </ul>
               <p className="text-muted-foreground mt-4">
                 Ces fonctionnalités sont susceptibles d'évoluer à tout moment sans préavis.
+              </p>
+              <p className="text-muted-foreground mt-4">
+                Le matériel fait l'objet de conditions séparées : les <a href="/cgv" className="text-primary underline underline-offset-2 hover:no-underline">conditions générales de vente</a> et les <a href="/conditions-location" className="text-primary underline underline-offset-2 hover:no-underline">conditions de location</a>. La fin de l'abonnement à l'application entraîne la fin des locations de matériel.
               </p>
             </section>
 

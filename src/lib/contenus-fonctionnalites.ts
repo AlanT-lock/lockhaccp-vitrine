@@ -3,7 +3,7 @@
 // ceux des articles du blog (relus et sourcés) ; ne rien ajouter sans source.
 import type { FaqItem } from "@/components/FaqSection";
 import type { LigneComparatif, Point, Source } from "@/components/SectionsContenu";
-import { ENGAGEMENT_LOCATION_MOIS, REMISE_LOCATION_ANNUELLE_POURCENT, equipement, loyerAnnuel } from "@/lib/materiel";
+import { REMISE_LOCATION_ANNUELLE_POURCENT, equipement, loyerAnnuel } from "@/lib/materiel";
 
 const ETIQUETEUSE = equipement("etiqueteuse");
 const ETIQUETEUSE_PAR_AN = loyerAnnuel(ETIQUETEUSE.location);
@@ -422,7 +422,7 @@ export const CONTENUS: Record<IdFonctionnalite, ContenuFonctionnalite> = {
         },
         {
           question: "Puis-je louer une étiqueteuse ?",
-          answer: `Oui : ${ETIQUETEUSE_PAR_AN} € HT par an en payant à l'année (${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise), ou ${prixFr(ETIQUETEUSE.location)} € HT par mois, ajoutés à votre abonnement, avec un engagement de ${ENGAGEMENT_LOCATION_MOIS} mois. En cas de panne, nous la remplaçons. Elle existe aussi à l'achat (${ETIQUETEUSE.achat} € HT) et en pack avec la tablette ou les capteurs.`,
+          answer: `Oui : ${ETIQUETEUSE_PAR_AN} € HT par an en payant à l'année (${REMISE_LOCATION_ANNUELLE_POURCENT} % de remise), ou ${prixFr(ETIQUETEUSE.location)} € HT par mois, sans engagement. Un rouleau de 1 000 étiquettes est compris tous les 2 mois et, en cas de panne, nous la remplaçons. Elle existe aussi à l'achat (${ETIQUETEUSE.achat} € HT) et en pack avec la tablette ou les capteurs.`,
         },
       ],
     },
