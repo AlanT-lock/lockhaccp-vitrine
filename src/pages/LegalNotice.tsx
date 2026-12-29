@@ -23,11 +23,13 @@ const LegalNotice = () => {
             <section className="rounded-3xl border border-white/80 bg-white/90 p-6 shadow-[0_30px_70px_-50px_hsl(211_100%_20%/0.4)] sm:p-8">
               <h2 className="font-heading text-2xl font-extrabold tracking-[-0.02em] text-foreground mb-6">Éditeur du site</h2>
               <ul className="text-muted-foreground list-none space-y-2">
-                <li><strong className="text-foreground">Nom commercial :</strong> LockHACCP</li>
-                <li><strong className="text-foreground">Statut juridique :</strong> Entreprise individuelle – Auto entrepreneur</li>
-                <li><strong className="text-foreground">SIRET :</strong> 898 193 214 00035</li>
-                <li><strong className="text-foreground">Responsable de la publication :</strong> Alan TOUATI</li>
-                <li><strong className="text-foreground">Adresse :</strong> 20 anc. Chemin des Vallergues, 06400, Cannes</li>
+                <li><strong className="text-foreground">Dénomination sociale :</strong> LockHACCP</li>
+                <li><strong className="text-foreground">Forme juridique :</strong> SARL à associé unique (EURL) au capital de 1 000 €</li>
+                <li><strong className="text-foreground">Immatriculation :</strong> 134 655 620 RCS Cannes</li>
+                <li><strong className="text-foreground">SIRET :</strong> 134 655 620 00018</li>
+                <li><strong className="text-foreground">TVA intracommunautaire :</strong> FR90 134655620</li>
+                <li><strong className="text-foreground">Directeur de la publication :</strong> Alan TOUATI, gérant</li>
+                <li><strong className="text-foreground">Siège social :</strong> 20 Ancien Chemin des Vallergues, 06400 Cannes</li>
                 <li><strong className="text-foreground">Téléphone :</strong> 06 46 64 00 23</li>
                 <li><strong className="text-foreground">Email :</strong> <a href="mailto:contact@lockhaccp.fr" className="text-primary underline underline-offset-2 hover:no-underline">contact@lockhaccp.fr</a></li>
               </ul>
@@ -67,7 +69,7 @@ const LegalNotice = () => {
             <section className="rounded-3xl border border-white/80 bg-white/90 p-6 shadow-[0_30px_70px_-50px_hsl(211_100%_20%/0.4)] sm:p-8">
               <h2 className="font-heading text-2xl font-extrabold tracking-[-0.02em] text-foreground mb-6">Données personnelles</h2>
               <p className="text-muted-foreground mb-4">
-                Le responsable du traitement des données collectées sur le site et dans l'application est Alan TOUATI, pour LockHACCP. Les données collectées, leurs finalités, leurs durées de conservation et vos droits (accès, rectification, suppression, opposition, portabilité, limitation) sont détaillés dans la{" "}
+                Le responsable du traitement des données collectées sur le site et dans l'application est la société LockHACCP, représentée par son gérant, Alan TOUATI. Les données collectées, leurs finalités, leurs durées de conservation et vos droits (accès, rectification, suppression, opposition, portabilité, limitation) sont détaillés dans la{" "}
                 <a href="/politique-confidentialite" className="text-primary underline underline-offset-2 hover:no-underline">politique de confidentialité</a>.
               </p>
               <p className="text-muted-foreground">
