@@ -18,16 +18,18 @@ const TermsOfUse = () => {
           <h1 className="font-heading text-[clamp(2.1rem,4.4vw,3.4rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-foreground mb-4">
             Conditions Générales d'Utilisation (CGU)
           </h1>
-          <p className="text-muted-foreground mb-8">Date de mise à jour : 07/10/2026</p>
+          <p className="text-muted-foreground mb-8">Date de mise à jour : 29/12/2026</p>
 
           <p className="text-muted-foreground mb-12">
             Les présentes Conditions Générales d'Utilisation (ci-après « CGU ») encadrent l'accès et l'utilisation de l'application mobile/web LockHACCP, éditée par :
           </p>
 
           <ul className="text-muted-foreground list-none space-y-1 mb-12">
-            <li><strong className="text-foreground">Nom commercial :</strong> LockHACCP</li>
-            <li><strong className="text-foreground">Statut juridique :</strong> Entreprise individuelle (auto-entrepreneur)</li>
-            <li><strong className="text-foreground">SIRET :</strong> 898 193 214 00035</li>
+            <li><strong className="text-foreground">Dénomination sociale :</strong> LockHACCP</li>
+            <li><strong className="text-foreground">Forme juridique :</strong> SARL à associé unique (EURL) au capital de 1 000 €</li>
+            <li><strong className="text-foreground">Siège social :</strong> 20 Ancien Chemin des Vallergues, 06400 Cannes</li>
+            <li><strong className="text-foreground">Immatriculation :</strong> 134 655 620 RCS Cannes (SIRET 134 655 620 00018)</li>
+            <li><strong className="text-foreground">TVA intracommunautaire :</strong> FR90 134655620</li>
             <li><strong className="text-foreground">Email de contact :</strong> contact@lockhaccp.fr</li>
             <li><strong className="text-foreground">Site web :</strong> https://lockhaccp.fr</li>
           </ul>
@@ -59,7 +61,7 @@ const TermsOfUse = () => {
             <section>
               <h2 className="font-heading text-2xl font-extrabold tracking-[-0.02em] text-foreground mb-4">3. Abonnement, essai gratuit et résiliation</h2>
               <p className="text-muted-foreground mb-4">
-                L'accès complet à l'application prend la forme d'un abonnement par établissement. Les tarifs en vigueur sont indiqués sur la page <a href="/tarifs" className="text-primary underline underline-offset-2 hover:no-underline">Tarifs</a>. Le paiement est géré par le prestataire de paiement Stripe ; LockHACCP n'a pas accès aux données de carte bancaire.
+                L'accès complet à l'application prend la forme d'un abonnement par établissement. Les tarifs en vigueur sont indiqués sur la page <a href="/tarifs" className="text-primary underline underline-offset-2 hover:no-underline">Tarifs</a>. Ils sont exprimés hors taxes (HT) : la TVA au taux en vigueur s'y ajoute et figure sur chaque facture. Le paiement est géré par le prestataire de paiement Stripe ; LockHACCP n'a pas accès aux données de carte bancaire.
               </p>
               <p className="text-muted-foreground mb-4">
                 Un essai gratuit de 14 jours est proposé, sans carte bancaire.
@@ -165,7 +167,7 @@ const TermsOfUse = () => {
                 Toute réclamation peut être adressée à <a href="mailto:contact@lockhaccp.fr" className="text-primary underline underline-offset-2 hover:no-underline">contact@lockhaccp.fr</a> ou au 06 46 64 00 23. LockHACCP s'efforce d'y répondre sous 24 heures.
               </p>
               <p className="text-muted-foreground mt-4">
-                Les présentes CGU sont soumises au droit français. En cas de litige, les parties tenteront une résolution amiable avant toute action judiciaire. À défaut, le tribunal compétent sera celui du lieu de domiciliation du responsable de LockHACCP.
+                Les présentes CGU sont soumises au droit français. En cas de litige, les parties tenteront une résolution amiable avant toute action judiciaire. À défaut, le tribunal compétent sera celui du siège social de LockHACCP.
               </p>
             </section>
           </div>

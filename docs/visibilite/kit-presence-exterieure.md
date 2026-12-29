@@ -14,7 +14,7 @@ Préparé le 2 octobre 2026, mis à jour le 17 novembre 2026. Tout est prêt à 
 ## 1. Fiche d'identité (la référence pour tout le reste)
 
 - **Nom** : LockHACCP
-- **Éditeur** : Alan Touati, entreprise individuelle, Cannes (06)
+- **Éditeur** : LockHACCP, SARL à associé unique, Cannes (06)
 - **Site** : https://lockhaccp.fr
 - **Contact** : contact@lockhaccp.fr — 06 46 64 00 23
 - **Catégorie** : logiciel HACCP / sécurité alimentaire / restauration

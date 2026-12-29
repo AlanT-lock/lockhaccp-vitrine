@@ -18,7 +18,7 @@ const PrivacyPolicy = () => {
           <h1 className="font-heading text-[clamp(2.1rem,4.4vw,3.4rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-foreground mb-4">
             Politique de confidentialité
           </h1>
-          <p className="text-muted-foreground mb-12">Date de mise à jour : 25/11/2026</p>
+          <p className="text-muted-foreground mb-12">Date de mise à jour : 29/12/2026</p>
 
           <div className="prose prose-lg max-w-none space-y-8 rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-[0_40px_80px_-50px_hsl(211_100%_20%/0.45)] sm:p-10 lg:p-12">
             <section>
@@ -26,8 +26,9 @@ const PrivacyPolicy = () => {
               <p className="text-muted-foreground">Le responsable de traitement est :</p>
               <ul className="text-muted-foreground list-none space-y-1 mt-2">
                 <li><strong className="text-foreground">LockHACCP</strong></li>
-                <li>Entreprise individuelle</li>
-                <li>SIRET : 898 193 214 00035</li>
+                <li>SARL à associé unique (EURL) au capital de 1 000 €</li>
+                <li>Siège social : 20 Ancien Chemin des Vallergues, 06400 Cannes</li>
+                <li>134 655 620 RCS Cannes (SIRET 134 655 620 00018)</li>
                 <li>Email de contact : contact@lockhaccp.fr</li>
               </ul>
             </section>
